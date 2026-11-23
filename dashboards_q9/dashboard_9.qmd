@@ -1,5 +1,5 @@
 ---
-title: "Data Scientist Salaries Dashboard"
+title: "IMDB Top 1,000 Movies"
 format: dashboard
 server: shiny
 ---
@@ -12,7 +12,32 @@ library(tidyverse)
 library(plotly)
 library(DT)
 library(lubridate)
-df <- read_csv("ds_salaries.csv") |> mutate(across(where(is.character), as.factor))
+df <- read_csv("imdb_top_1000.csv") |> mutate(across(where(is.character), as.factor)) |> select(-Poster_Link)
+
+df$Released_Year <- ymd(paste0(df$Released_Year, "-01-01"))
+df$Released_Year <- year(df$Released_Year)
+
+df$Genre <- as.character(df$Genre)
+
+df <- df |>
+  mutate(
+    Certificate_Clean = case_when(
+      Certificate %in% c("G", "U") ~ "General Audiences",
+      Certificate %in% c("GP", "PG") ~ "PG",
+      Certificate %in% c("U/A", "UA") ~ "Parental Guidance (India)",
+      Certificate == "16" ~ "16+",
+      Certificate == "A" ~ "Adults Only",
+      Certificate == "Approved" ~ "Historical - Approved",
+      Certificate == "Passed" ~ "Historical - Passed",
+      Certificate == "PG-13" ~ "PG-13",
+      Certificate == "R" ~ "Restricted",
+      Certificate == "TV-14" ~ "TV-14",
+      Certificate == "TV-MA" ~ "TV-MA",
+      Certificate == "TV-PG" ~ "TV-PG",
+      Certificate == "Unrated" ~ "Unrated",
+      TRUE ~ NA_character_
+    )
+  )
 
 # Shown instead of a plot when the inputs leave no rows
 empty_plot <- function() {
@@ -21,34 +46,46 @@ empty_plot <- function() {
 }
 ```
 
-```{r}
-head(df)
-```
 
 # Plots
 
 ## {.sidebar}
 
-Data science salaries have grown significantly in recent years, with wide variation based on experience, location, and role. Use the inputs below to explore salary trends and filter the plots and table on the **Data** page.
+IMDB's Top 1,000 movies can reveal interesting patterns in film. This dashboard explores what genre, certificate, IMDB rating, and more reveals in various films.
+
+Learn more and download the dataset here: [IMDB Top 1000](https://www.kaggle.com/datasets/harshitshankhdhar/imdb-dataset-of-top-1000-movies-and-tv-shows)
 
 ```{r}
 # Inputs
 
+# Genre
+selectInput("Genre", "Genre",
+            choices = sort(unique(unlist(strsplit(df$Genre, ", ")))))
 
-dateRangeInput("dates", "Date Range",
-               start = min(small_df$fl_date), end = max(small_df$fl_date),
-               min = min(small_df$fl_date), max = max(small_df$fl_date))
+# Certificate
+checkboxGroupInput("Certificate_Clean", "Certificate",
+            choices = sort(unique(df$Certificate_Clean)),
+            selected = sort(unique(df$Certificate_Clean)))
+
+
+# IMDB Rating
+sliderInput("IMDB_Rating", "IMDB Rating", 
+            min = min(df$IMDB_Rating), 
+            max = max(df$IMDB_Rating),
+            value = c(min(df$IMDB_Rating), 
+                      max(df$IMDB_Rating)))
+
 ```
 
 ## Row
 
 ```{r}
-#| title: Diversions by Carrier
+#| title: Movies Over Time
 plotlyOutput("p1")
 ```
 
 ```{r}
-#| title: Arrival Delay by Carrier
+#| title: Audience Scores vs Critics' Scores
 plotlyOutput("p2")
 ```
 
@@ -59,41 +96,62 @@ plotlyOutput("p2")
 DTOutput("tbl")
 ```
 
+
 ```{r}
 #| context: server
+
 filtered <- reactive({
-  small_df |>
-    filter(fl_date >= input$dates[1], fl_date <= input$dates[2])
+  data <- df |>
+    filter(
+      Certificate_Clean %in% input$Certificate_Clean,
+      str_detect(as.character(Genre), fixed(input$Genre)),
+      IMDB_Rating >= input$IMDB_Rating[1],
+      IMDB_Rating <= input$IMDB_Rating[2]
+    )
+  data
 })
+
 
 output$p1 <- renderPlotly({
-  if (nrow(filtered()) == 0) return(empty_plot())
-  p <- ggplot(
-    filtered() |> filter(diverted == 1),
-    aes(x = op_unique_carrier)) +
-    geom_bar(fill = "steelblue") +
-    labs(
-      x = "Carrier",
-      y = "Number of Diversions",
-      title = "Flight Diversions by Carrier")
+
+  data <- filtered() |>
+    filter(!is.na(Released_Year)) |>
+    count(Released_Year)
+
+  if (nrow(data) == 0) return(empty_plot())
+
+  p <- ggplot(data, aes(x = Released_Year, y = n)) +
+    geom_line(color = "lightblue") +
+    labs(title = "Number of Movies by Release Year",
+         x = "Release Year",
+         y = "Number of Movies")
+
   ggplotly(p)
 })
+
 
 output$p2 <- renderPlotly({
-  if (nrow(filtered()) == 0) return(empty_plot())
-  p <- ggplot(
-    filtered() |> filter(!is.na(arr_delay)),
-    aes(x = op_unique_carrier, y = arr_delay)
-  ) +
-    geom_boxplot(fill = "lightblue") +
-    labs(x = "Airline",
-         y = "Arrival Delay (minutes)",
-         title = "Arrival Delay by Carrier") 
+
+  data <- filtered() |>
+    filter(!is.na(Meta_score), !is.na(IMDB_Rating))
+
+  if (nrow(data) == 0) return(empty_plot())
+
+  p <- ggplot(data, aes(x = Meta_score, y = IMDB_Rating)) +
+    geom_point() +
+    geom_smooth(
+      method = "lm",
+      se = TRUE,
+      color = "darkred") +
+    labs(title = "Movie Audience Scores vs Critics' Scores",
+         x = "Meta Score",
+         y = "IMDB Score")
   ggplotly(p)
 })
 
+
 output$tbl <- renderDT({
-  filtered() |>
-  datatable(options = list(pageLength = 10))
+  filtered() |> 
+    datatable(options = list(pageLength = 10))
 })
 ```

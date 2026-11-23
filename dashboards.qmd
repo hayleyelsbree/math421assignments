@@ -17,6 +17,6 @@
 
 [Dashboard 8](https://connect.posit.cloud/hayleyels/content/01a1f5b2-fe13-813b-59fe-f5ad9f23010f?utm_source=rsconnect-rstudio)
 
-[Dashboard 9]()
+[Dashboard 9](https://connect.posit.cloud/hayleyels/content/01a20652-6d65-e7c7-067b-0ba756d28342?utm_source=rsconnect-rstudio)
 
 [Dashboard 10](https://connect.posit.cloud/hayleyels/content/01a1f4f0-0cb6-aebb-0548-6570a4c49ccb?utm_source=rsconnect-rstudio)
