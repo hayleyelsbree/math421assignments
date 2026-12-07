@@ -1,0 +1,120 @@
+---
+title: "Final Code"
+format: html
+editor: visual
+---
+
+## Part 1: Understand the Data
+
+### Load Data
+```{r}
+library(tidyverse)
+library(lubridate)
+df <- read_tsv("neiss2025.tsv")
+head(df)
+```
+
+
+### 1.) **Dates.** Convert `Treatment_Date` to a date, and create `month` and `weekday`. Then remove the broken rows (no date or weight; a line break in a narrative can split a visit into two rows).
+
+```{r}
+# Change `Treatment_Date` to be date format
+df$Treatment_Date <- mdy(df$Treatment_Date)
+
+# Create `month` and `weekday` columns
+df <- df |> mutate(month = month(Treatment_Date, label = TRUE), 
+                   weekday = wday(Treatment_Date, label = TRUE))
+
+# Move `month` and `weekday` columns so they are next to the date
+df <- df |> relocate(month, weekday, .after = Treatment_Date)
+
+# Remove broken rows
+df <- df |> filter(!is.na(Treatment_Date), !is.na(Weight))
+
+head(df)
+```
+
+
+### 2.) **Age.** Create `age` in years: ages above 200 are months (215 = 15 months), and `Age = 0` means "not recorded" (45 cases): make it `NA`.
+
+```{r}
+# Make age numeric
+df$Age = as.numeric(df$Age)
+
+table(df$Age)
+
+# Assign ages
+df$Age <- case_when(df$Age == 0 ~ NA,
+                    df$Age > 200 ~ (df$Age - 200) / 12,
+                    TRUE ~ df$Age) 
+
+# Assign age ranges
+df <- df |> mutate(age_group = cut(df$Age, breaks = c(-Inf, 4, 14, 24, 44, 64, Inf),
+                                   labels = c("0-4", "5-14", "15-24", "25-44", "45-64", "65+")))
+
+# Move `age_group` to be next to `Age` column
+df <- df |> relocate(age_group, .after = Age)
+
+head(df)
+
+```
+
+
+### 3.) **Labels.** The data stores codes (`Body_Part = 75` is *Head*), which make unreadable tables and plots. The labels are in the lookup files. `left_join()` adds them in one line, instead of writing 26 cases of `case_when()` for `Body_Part` alone. Join the labels of `Body_Part`, `Sex`, `Diagnosis`, `Disposition`, and `Location`.
+
+```{r}
+# Change datatypes of above columns to characters so they can be joined on
+df <- df |> mutate(across(c(Body_Part, Sex, Diagnosis, Disposition, Location), as.character))
+
+url <- "https://bryantstats.github.io/math421/data/neiss/"
+
+# Left join lookup tables
+
+# `Body_Part`
+body_lab <- read_csv(paste0(url, "body_part.csv"), col_types = cols(.default = "c"))
+nrow(df)
+df <- df |> left_join(body_lab, by = "Body_Part")
+nrow(df)
+
+# `Sex`
+sex_lab <- read_csv(paste0(url, "sex.csv"), col_types = cols(.default = "c"))
+nrow(df)
+df <- df |> left_join(sex_lab, by = "Sex")
+nrow(df)
+
+# `Diagnosis`
+diagnosis_lab <- read_csv(paste0(url, "diagnosis.csv"), col_types = cols(.default = "c"))
+nrow(df)
+df <- df |> left_join(diagnosis_lab, by = "Diagnosis")
+nrow(df)
+
+# `Disposition`
+disposition_lab <- read_csv(paste0(url, "disposition.csv"), col_types = cols(.default = "c"))
+nrow(df)
+df <- df |> left_join(disposition_lab, by = "Disposition")
+nrow(df)
+
+# `Location`
+location_lab <- read_csv(paste0(url, "location.csv"), col_types = cols(.default = "c"))
+nrow(df)
+df <- df |> left_join(location_lab, by = "Location")
+nrow(df)
+
+head(df)
+
+# Relocate the columns
+df <- df |> relocate(body_part, .after = Body_Part)
+df <- df |> relocate(sex, .after = Sex)
+df <- df |> relocate(diagnosis, .after = Diagnosis)
+df <- df |> relocate(disposition, .after = Disposition)
+df <- df |> relocate(location, .after = Location)
+
+head(df)
+```
+
+```{r}
+
+```
+
+
+## Part 2: My Topic

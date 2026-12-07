@@ -1,0 +1,32 @@
+---
+title: "NEISS Data Exploration"
+format: html
+editor: visual
+---
+
+```{r}
+library(readxl)
+library(tidyverse)
+df <- read_excel("neiss2025.xlsx")
+```
+
+
+```{r}
+head(df)
+```
+
+```{r}
+set.seed(42)
+small_df <- df |> slice_sample(prop = 0.1)
+```
+
+```{r}
+write.csv(small_df, "neiss2025_small.csv", row.names = FALSE)
+```
+
+
+```{r}
+str(small_df)
+```
+
+
