@@ -7,13 +7,13 @@ editor: visual
 ## Part 1: Understand the Data
 
 ### Load Data
+
 ```{r}
 library(tidyverse)
 library(lubridate)
 df <- read_tsv("neiss2025.tsv")
 head(df)
 ```
-
 
 ### 1.) **Dates.** Convert `Treatment_Date` to a date, and create `month` and `weekday`. Then remove the broken rows (no date or weight; a line break in a narrative can split a visit into two rows).
 
@@ -33,7 +33,6 @@ df <- df |> filter(!is.na(Treatment_Date), !is.na(Weight))
 
 head(df)
 ```
-
 
 ### 2.) **Age.** Create `age` in years: ages above 200 are months (215 = 15 months), and `Age = 0` means "not recorded" (45 cases): make it `NA`.
 
@@ -59,12 +58,11 @@ head(df)
 
 ```
 
-
 ### 3.) **Labels.** The data stores codes (`Body_Part = 75` is *Head*), which make unreadable tables and plots. The labels are in the lookup files. `left_join()` adds them in one line, instead of writing 26 cases of `case_when()` for `Body_Part` alone. Join the labels of `Body_Part`, `Sex`, `Diagnosis`, `Disposition`, and `Location`.
 
 ```{r}
 # Change datatypes of above columns to characters so they can be joined on
-df <- df |> mutate(across(c(Body_Part, Sex, Diagnosis, Disposition, Location), as.character))
+df <- df |> mutate(across(c(Body_Part, Sex, Diagnosis, Disposition, Location, Product_1, Product_2, Product_3), as.character))
 
 url <- "https://bryantstats.github.io/math421/data/neiss/"
 
@@ -100,7 +98,21 @@ nrow(df)
 df <- df |> left_join(location_lab, by = "Location")
 nrow(df)
 
-head(df)
+# `Product`
+product_lab <- read_csv(paste0(url, "products.csv"), col_types = cols(.default = "c"))
+product_lab <- product_lab |> mutate(Product = as.character(Product))
+
+nrow(df)
+
+
+df <- df |> left_join(product_lab, by = c("Product_1" = "Product")) |>
+            rename(product_1 = product) |> 
+            left_join(product_lab, by = c("Product_2" = "Product")) |>
+            rename(product_2 = product) |>
+            left_join(product_lab, by = c("Product_3" = "Product")) |>
+            rename(product_3 = product)
+
+nrow(df)
 
 # Relocate the columns
 df <- df |> relocate(body_part, .after = Body_Part)
@@ -108,13 +120,216 @@ df <- df |> relocate(sex, .after = Sex)
 df <- df |> relocate(diagnosis, .after = Diagnosis)
 df <- df |> relocate(disposition, .after = Disposition)
 df <- df |> relocate(location, .after = Location)
-
+df <- df |> relocate(product_1, .after = Product_1)
+df <- df |> relocate(product_2, .after = Product_2)
+df <- df |> relocate(product_3, .after = Product_3)
 head(df)
 ```
 
-```{r}
 
+### 4.) **Hidden missing values.** In NEISS, "not recorded" is a normal-looking code, not `NA`. But not every `0` is missing: `Body_Part = 0` is **Internal** (organs), and `Product_2 = 0` means no second product. Change these "not recorded" values to `NA`.
+
+```{r}
+df <- df |> mutate(sex = na_if(sex, "Not recorded"),
+                   Race = na_if(Race, 0),
+                   location = na_if(location, "Not recorded"),
+                   disposition = na_if(disposition, "Not recorded"),
+                   body_part = na_if(body_part, "Not recorded"))
+```
+
+
+### 5.) **Weights.** A case with `Weight = 105` stands for about 105 U.S. ER visits. Weights depend on the hospital: about 105 for a small hospital (`Stratum` S), about 7 for a children's hospital (`Stratum` C). Compute the national estimate of all ER visits in 2025.
+
+```{r}
+sum(df$Weight)
+```
+
+
+
+### 6.) **Month.** Which month has the most estimated ER visits?
+
+```{r}
+df |> group_by(month) |> summarise(estimate = sum(Weight)) |> arrange(desc(estimate))
+```
+
+
+### 7.) **Products per visit.** What percentage of visits have 1, 2, and 3 products? (An empty slot is 0, not NA.)
+
+```{r}
+df <- df |> mutate(total_products = (df$Product_1 != "0") +
+                                    (df$Product_2 != "0") +
+                                    (df$Product_3 != "0"))
+
+df |> count(total_products) |> mutate(percent = 100 * n / sum(n))
 ```
 
 
 ## Part 2: My Topic
+
+### 2.1 Choose Topic
+
+I chose Track & Field as my topic for my analysis.
+
+### 2.2 Get Topic's Data 
+
+#### 8. **Find your codes** in `products.csv` or the coding manual.
+
+```{r}
+product_lab |> filter(str_detect(product, "Track and field"))
+```
+
+### 9.) **Filter each year, and combine.** For each year from 2019-2025, keep the visits with your codes in **any** product column, then stack the years with `bind_rows()`:
+```{r}
+codes <- c("5030")
+
+d19 <- read_tsv("neiss2019.tsv", col_types = cols(.default = "c"), quote = "") |> 
+  rename_with(~ str_remove_all(.x, '"')) |> 
+  filter(Product_1 %in% codes | Product_2 %in% codes | Product_3 %in% codes)
+
+d20 <- read_tsv("neiss2020.tsv", col_types = cols(.default = "c"), quote = "") |> 
+  rename_with(~ str_remove_all(.x, '"')) |> 
+  filter(Product_1 %in% codes | Product_2 %in% codes | Product_3 %in% codes)
+
+d21 <- read_tsv("neiss2021.tsv", col_types = cols(.default = "c"), quote = "") |> 
+  rename_with(~ str_remove_all(.x, '"')) |> 
+  filter(Product_1 %in% codes | Product_2 %in% codes | Product_3 %in% codes)
+
+d22 <- read_tsv("neiss2022.tsv", col_types = cols(.default = "c"), quote = "") |> 
+  rename_with(~ str_remove_all(.x, '"')) |> 
+  filter(Product_1 %in% codes | Product_2 %in% codes | Product_3 %in% codes)
+
+d23 <- read_tsv("neiss2023.tsv", col_types = cols(.default = "c"), quote = "") |> 
+  rename_with(~ str_remove_all(.x, '"')) |> 
+  filter(Product_1 %in% codes | Product_2 %in% codes | Product_3 %in% codes)
+
+d24 <- read_tsv("neiss2024.tsv", col_types = cols(.default = "c"), quote = "") |> 
+  rename_with(~ str_remove_all(.x, '"')) |> 
+  filter(Product_1 %in% codes | Product_2 %in% codes | Product_3 %in% codes)
+
+d25 <- read_tsv("neiss2025.tsv", col_types = cols(.default = "c"), quote = "") |> 
+  rename_with(~ str_remove_all(.x, '"')) |> 
+  filter(Product_1 %in% codes | Product_2 %in% codes | Product_3 %in% codes)
+
+topic <- bind_rows(d19, d20, d21, d22, d23, d24, d25)   # works: same 25 text columns every year
+```
+
+
+#### 10.) **Clean your data** with your Part 1 code: `Weight` as a number, dates, and broken rows, `age` and `age_group`, labels, and missing values. Then add `year` and the target `admitted` (`yes` for `Disposition` 2, 4, 5; `no` for 1; `NA` otherwise):
+
+```{r}
+# Dates and Broken Rows
+
+
+# Change `Treatment_Date` to be date format
+topic$Treatment_Date <- mdy(topic$Treatment_Date)
+
+# Create `month` and `weekday` columns
+topic <- topic |> mutate(month = month(Treatment_Date, label = TRUE), 
+                   weekday = wday(Treatment_Date, label = TRUE))
+
+# Move `month` and `weekday` columns so they are next to the date
+topic <- topic |> relocate(month, weekday, .after = Treatment_Date)
+
+# Remove broken rows
+topic <- topic |> filter(!is.na(Treatment_Date), !is.na(Weight))
+
+
+# age and age_group
+
+
+# Make age numeric
+topic$Age = as.numeric(topic$Age)
+
+# Assign ages
+topic$Age <- case_when(topic$Age == 0 ~ NA,
+                       topic$Age > 200 ~ (topic$Age - 200) / 12,
+                       TRUE ~ topic$Age) 
+
+# Assign age ranges
+topic <- topic |> mutate(age_group = cut(topic$Age, breaks = c(-Inf, 4, 14, 24, 44, 64, Inf), labels = c("0-4", "5-14", "15-24", "25-44", "45-64", "65+")))
+
+# Move `age_group` to be next to `Age` column
+topic <- topic |> relocate(age_group, .after = Age)
+
+
+# Labels
+
+# Change datatypes of  columns to characters so they can be joined on
+topic <- topic |> mutate(across(c(Body_Part, Sex, Diagnosis, Disposition, Location, Product_1, Product_2, Product_3), as.character))
+
+url <- "https://bryantstats.github.io/math421/data/neiss/"
+
+# Left join lookup tables
+
+# `Body_Part`
+body_lab <- read_csv(paste0(url, "body_part.csv"), col_types = cols(.default = "c"))
+topic <- topic |> left_join(body_lab, by = "Body_Part")
+
+# `Sex`
+sex_lab <- read_csv(paste0(url, "sex.csv"), col_types = cols(.default = "c"))
+topic <- topic |> left_join(sex_lab, by = "Sex")
+
+# `Diagnosis`
+diagnosis_lab <- read_csv(paste0(url, "diagnosis.csv"), col_types = cols(.default = "c"))
+topic <- topic |> left_join(diagnosis_lab, by = "Diagnosis")
+
+# `Disposition`
+disposition_lab <- read_csv(paste0(url, "disposition.csv"), col_types = cols(.default = "c"))
+topic <- topic |> left_join(disposition_lab, by = "Disposition")
+
+# `Location`
+location_lab <- read_csv(paste0(url, "location.csv"), col_types = cols(.default = "c"))
+topic <- topic |> left_join(location_lab, by = "Location")
+
+# `Product`
+product_lab <- read_csv(paste0(url, "products.csv"), col_types = cols(.default = "c"))
+product_lab <- product_lab |> mutate(Product = as.character(Product))
+
+
+topic <- topic |> left_join(product_lab, by = c("Product_1" = "Product")) |>
+            rename(product_1 = product) |> 
+            left_join(product_lab, by = c("Product_2" = "Product")) |>
+            rename(product_2 = product) |>
+            left_join(product_lab, by = c("Product_3" = "Product")) |>
+            rename(product_3 = product)
+
+
+# Relocate the columns
+topic <- topic |> relocate(body_part, .after = Body_Part)
+topic <- topic |> relocate(sex, .after = Sex)
+topic <- topic |> relocate(diagnosis, .after = Diagnosis)
+topic <- topic |> relocate(disposition, .after = Disposition)
+topic <- topic |> relocate(location, .after = Location)
+topic <- topic |> relocate(product_1, .after = Product_1)
+topic <- topic |> relocate(product_2, .after = Product_2)
+topic <- topic |> relocate(product_3, .after = Product_3)
+
+
+# Missing values
+topic <- topic |> mutate(sex = na_if(sex, "Not recorded"),
+                   Race = na_if(Race, "0"),
+                   location = na_if(location, "Not recorded"),
+                   disposition = na_if(disposition, "Not recorded"),
+                   body_part = na_if(body_part, "Not recorded"))
+```
+
+```{r}
+# Add `year` and `admitted`
+topic <- topic |> mutate(year = year(Treatment_Date),
+                         admitted = case_when(Disposition %in% c("2", "4", "5") ~ "yes",
+                                              Disposition == "1" ~ "no"))
+```
+
+
+#### 11.) **Check.** How many admitted cases does your topic have? (At least 200.)
+
+```{r}
+sum(topic$admitted == "yes", na.rm = TRUE)
+```
+
+#### 12.) **Save** with `write_rds(topic, "topic.rds")`. From now on, read only this file, not the large ones.
+
+```{r}
+write_rds(topic, "topic.rds")
+```
+

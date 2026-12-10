@@ -2,6 +2,4 @@
 
 [Code Notebook](code.html)
 
-[Dashboard]()
-
-[Slides]()
+[Slides](presentation.html)
