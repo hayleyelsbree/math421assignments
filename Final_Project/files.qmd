@@ -1,5 +1,5 @@
 # Final Project Files
 
-[Code Notebook](code.html)
+[Notebook of Code](code.html)
 
 [Slides](presentation.html)
