@@ -110,4 +110,4 @@ Chosen Topic: **Track and Field**
     - replacement: `""`
     - x: `product`
 
-## Thank you! Questions? {.center style="text-align: center;"}
+## Thank you! Questions?{.center style="text-align: center;"}
