@@ -478,9 +478,8 @@ dbl (19): CPSC_Case_Number, Age, Sex, Race, Hispanic, Body_Part, Diagnosis, ...
 </div>
 </div>
 </section>
-</section>
-<section id="filter-each-year-and-combine.-for-each-year-from-2019-2025-keep-the-visits-with-your-codes-in-any-product-column-then-stack-the-years-with-bind_rows" class="level3">
-<h3 class="anchored" data-anchor-id="filter-each-year-and-combine.-for-each-year-from-2019-2025-keep-the-visits-with-your-codes-in-any-product-column-then-stack-the-years-with-bind_rows">9.) <strong>Filter each year, and combine.</strong> For each year from 2019-2025, keep the visits with your codes in <strong>any</strong> product column, then stack the years with <code>bind_rows()</code>:</h3>
+<section id="filter-each-year-and-combine.-for-each-year-from-2019-2025-keep-the-visits-with-your-codes-in-any-product-column-then-stack-the-years-with-bind_rows" class="level4">
+<h4 class="anchored" data-anchor-id="filter-each-year-and-combine.-for-each-year-from-2019-2025-keep-the-visits-with-your-codes-in-any-product-column-then-stack-the-years-with-bind_rows">9.) <strong>Filter each year, and combine.</strong> For each year from 2019-2025, keep the visits with your codes in <strong>any</strong> product column, then stack the years with <code>bind_rows()</code>:</h4>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb58"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb58-1"><a href="#cb58-1" aria-hidden="true" tabindex="-1"></a>codes <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"5030"</span>)</span>
 <span id="cb58-2"><a href="#cb58-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -539,103 +538,107 @@ e.g.:
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb68"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb68-1"><a href="#cb68-1" aria-hidden="true" tabindex="-1"></a>topic <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(d19, d20, d21, d22, d23, d24, d25)   <span class="co"># works: same 25 text columns every year</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
+</section>
 <section id="clean-your-data-with-your-part-1-code-weight-as-a-number-dates-and-broken-rows-age-and-age_group-labels-and-missing-values.-then-add-year-and-the-target-admitted-yes-for-disposition-2-4-5-no-for-1-na-otherwise" class="level4">
 <h4 class="anchored" data-anchor-id="clean-your-data-with-your-part-1-code-weight-as-a-number-dates-and-broken-rows-age-and-age_group-labels-and-missing-values.-then-add-year-and-the-target-admitted-yes-for-disposition-2-4-5-no-for-1-na-otherwise">10.) <strong>Clean your data</strong> with your Part 1 code: <code>Weight</code> as a number, dates, and broken rows, <code>age</code> and <code>age_group</code>, labels, and missing values. Then add <code>year</code> and the target <code>admitted</code> (<code>yes</code> for <code>Disposition</code> 2, 4, 5; <code>no</code> for 1; <code>NA</code> otherwise):</h4>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb69"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb69-1"><a href="#cb69-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Dates and Broken Rows</span></span>
-<span id="cb69-2"><a href="#cb69-2" aria-hidden="true" tabindex="-1"></a></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb69"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb69-1"><a href="#cb69-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Weight</span></span>
+<span id="cb69-2"><a href="#cb69-2" aria-hidden="true" tabindex="-1"></a>topic <span class="ot">&lt;-</span> topic <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">Weight =</span> <span class="fu">as.numeric</span>(Weight))</span>
 <span id="cb69-3"><a href="#cb69-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb69-4"><a href="#cb69-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Change `Treatment_Date` to be date format</span></span>
-<span id="cb69-5"><a href="#cb69-5" aria-hidden="true" tabindex="-1"></a>topic<span class="sc">$</span>Treatment_Date <span class="ot">&lt;-</span> <span class="fu">mdy</span>(topic<span class="sc">$</span>Treatment_Date)</span>
+<span id="cb69-4"><a href="#cb69-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Dates and Broken Rows</span></span>
+<span id="cb69-5"><a href="#cb69-5" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb69-6"><a href="#cb69-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb69-7"><a href="#cb69-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Create `month` and `weekday` columns</span></span>
-<span id="cb69-8"><a href="#cb69-8" aria-hidden="true" tabindex="-1"></a>topic <span class="ot">&lt;-</span> topic <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">month =</span> <span class="fu">month</span>(Treatment_Date, <span class="at">label =</span> <span class="cn">TRUE</span>), </span>
-<span id="cb69-9"><a href="#cb69-9" aria-hidden="true" tabindex="-1"></a>                   <span class="at">weekday =</span> <span class="fu">wday</span>(Treatment_Date, <span class="at">label =</span> <span class="cn">TRUE</span>))</span>
-<span id="cb69-10"><a href="#cb69-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb69-11"><a href="#cb69-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Move `month` and `weekday` columns so they are next to the date</span></span>
-<span id="cb69-12"><a href="#cb69-12" aria-hidden="true" tabindex="-1"></a>topic <span class="ot">&lt;-</span> topic <span class="sc">|&gt;</span> <span class="fu">relocate</span>(month, weekday, <span class="at">.after =</span> Treatment_Date)</span>
+<span id="cb69-7"><a href="#cb69-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Change `Treatment_Date` to be date format</span></span>
+<span id="cb69-8"><a href="#cb69-8" aria-hidden="true" tabindex="-1"></a>topic<span class="sc">$</span>Treatment_Date <span class="ot">&lt;-</span> <span class="fu">mdy</span>(topic<span class="sc">$</span>Treatment_Date)</span>
+<span id="cb69-9"><a href="#cb69-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb69-10"><a href="#cb69-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Create `month` and `weekday` columns</span></span>
+<span id="cb69-11"><a href="#cb69-11" aria-hidden="true" tabindex="-1"></a>topic <span class="ot">&lt;-</span> topic <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">month =</span> <span class="fu">month</span>(Treatment_Date, <span class="at">label =</span> <span class="cn">TRUE</span>), </span>
+<span id="cb69-12"><a href="#cb69-12" aria-hidden="true" tabindex="-1"></a>                   <span class="at">weekday =</span> <span class="fu">wday</span>(Treatment_Date, <span class="at">label =</span> <span class="cn">TRUE</span>))</span>
 <span id="cb69-13"><a href="#cb69-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb69-14"><a href="#cb69-14" aria-hidden="true" tabindex="-1"></a><span class="co"># Remove broken rows</span></span>
-<span id="cb69-15"><a href="#cb69-15" aria-hidden="true" tabindex="-1"></a>topic <span class="ot">&lt;-</span> topic <span class="sc">|&gt;</span> <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(Treatment_Date), <span class="sc">!</span><span class="fu">is.na</span>(Weight))</span>
+<span id="cb69-14"><a href="#cb69-14" aria-hidden="true" tabindex="-1"></a><span class="co"># Move `month` and `weekday` columns so they are next to the date</span></span>
+<span id="cb69-15"><a href="#cb69-15" aria-hidden="true" tabindex="-1"></a>topic <span class="ot">&lt;-</span> topic <span class="sc">|&gt;</span> <span class="fu">relocate</span>(month, weekday, <span class="at">.after =</span> Treatment_Date)</span>
 <span id="cb69-16"><a href="#cb69-16" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb69-17"><a href="#cb69-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb69-18"><a href="#cb69-18" aria-hidden="true" tabindex="-1"></a><span class="co"># age and age_group</span></span>
+<span id="cb69-17"><a href="#cb69-17" aria-hidden="true" tabindex="-1"></a><span class="co"># Remove broken rows</span></span>
+<span id="cb69-18"><a href="#cb69-18" aria-hidden="true" tabindex="-1"></a>topic <span class="ot">&lt;-</span> topic <span class="sc">|&gt;</span> <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(Treatment_Date), <span class="sc">!</span><span class="fu">is.na</span>(Weight))</span>
 <span id="cb69-19"><a href="#cb69-19" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb69-20"><a href="#cb69-20" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb69-21"><a href="#cb69-21" aria-hidden="true" tabindex="-1"></a><span class="co"># Make age numeric</span></span>
-<span id="cb69-22"><a href="#cb69-22" aria-hidden="true" tabindex="-1"></a>topic<span class="sc">$</span>Age <span class="ot">=</span> <span class="fu">as.numeric</span>(topic<span class="sc">$</span>Age)</span>
+<span id="cb69-21"><a href="#cb69-21" aria-hidden="true" tabindex="-1"></a><span class="co"># age and age_group</span></span>
+<span id="cb69-22"><a href="#cb69-22" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb69-23"><a href="#cb69-23" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb69-24"><a href="#cb69-24" aria-hidden="true" tabindex="-1"></a><span class="co"># Assign ages</span></span>
-<span id="cb69-25"><a href="#cb69-25" aria-hidden="true" tabindex="-1"></a>topic<span class="sc">$</span>Age <span class="ot">&lt;-</span> <span class="fu">case_when</span>(topic<span class="sc">$</span>Age <span class="sc">==</span> <span class="dv">0</span> <span class="sc">~</span> <span class="cn">NA</span>,</span>
-<span id="cb69-26"><a href="#cb69-26" aria-hidden="true" tabindex="-1"></a>                       topic<span class="sc">$</span>Age <span class="sc">&gt;</span> <span class="dv">200</span> <span class="sc">~</span> (topic<span class="sc">$</span>Age <span class="sc">-</span> <span class="dv">200</span>) <span class="sc">/</span> <span class="dv">12</span>,</span>
-<span id="cb69-27"><a href="#cb69-27" aria-hidden="true" tabindex="-1"></a>                       <span class="cn">TRUE</span> <span class="sc">~</span> topic<span class="sc">$</span>Age) </span>
-<span id="cb69-28"><a href="#cb69-28" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb69-29"><a href="#cb69-29" aria-hidden="true" tabindex="-1"></a><span class="co"># Assign age ranges</span></span>
-<span id="cb69-30"><a href="#cb69-30" aria-hidden="true" tabindex="-1"></a>topic <span class="ot">&lt;-</span> topic <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">age_group =</span> <span class="fu">cut</span>(topic<span class="sc">$</span>Age, <span class="at">breaks =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="cn">Inf</span>, <span class="dv">4</span>, <span class="dv">14</span>, <span class="dv">24</span>, <span class="dv">44</span>, <span class="dv">64</span>, <span class="cn">Inf</span>), <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"0-4"</span>, <span class="st">"5-14"</span>, <span class="st">"15-24"</span>, <span class="st">"25-44"</span>, <span class="st">"45-64"</span>, <span class="st">"65+"</span>)))</span>
+<span id="cb69-24"><a href="#cb69-24" aria-hidden="true" tabindex="-1"></a><span class="co"># Make age numeric</span></span>
+<span id="cb69-25"><a href="#cb69-25" aria-hidden="true" tabindex="-1"></a>topic<span class="sc">$</span>Age <span class="ot">=</span> <span class="fu">as.numeric</span>(topic<span class="sc">$</span>Age)</span>
+<span id="cb69-26"><a href="#cb69-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb69-27"><a href="#cb69-27" aria-hidden="true" tabindex="-1"></a><span class="co"># Assign ages</span></span>
+<span id="cb69-28"><a href="#cb69-28" aria-hidden="true" tabindex="-1"></a>topic<span class="sc">$</span>Age <span class="ot">&lt;-</span> <span class="fu">case_when</span>(topic<span class="sc">$</span>Age <span class="sc">==</span> <span class="dv">0</span> <span class="sc">~</span> <span class="cn">NA</span>,</span>
+<span id="cb69-29"><a href="#cb69-29" aria-hidden="true" tabindex="-1"></a>                       topic<span class="sc">$</span>Age <span class="sc">&gt;</span> <span class="dv">200</span> <span class="sc">~</span> (topic<span class="sc">$</span>Age <span class="sc">-</span> <span class="dv">200</span>) <span class="sc">/</span> <span class="dv">12</span>,</span>
+<span id="cb69-30"><a href="#cb69-30" aria-hidden="true" tabindex="-1"></a>                       <span class="cn">TRUE</span> <span class="sc">~</span> topic<span class="sc">$</span>Age) </span>
 <span id="cb69-31"><a href="#cb69-31" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb69-32"><a href="#cb69-32" aria-hidden="true" tabindex="-1"></a><span class="co"># Move `age_group` to be next to `Age` column</span></span>
-<span id="cb69-33"><a href="#cb69-33" aria-hidden="true" tabindex="-1"></a>topic <span class="ot">&lt;-</span> topic <span class="sc">|&gt;</span> <span class="fu">relocate</span>(age_group, <span class="at">.after =</span> Age)</span>
+<span id="cb69-32"><a href="#cb69-32" aria-hidden="true" tabindex="-1"></a><span class="co"># Assign age ranges</span></span>
+<span id="cb69-33"><a href="#cb69-33" aria-hidden="true" tabindex="-1"></a>topic <span class="ot">&lt;-</span> topic <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">age_group =</span> <span class="fu">cut</span>(topic<span class="sc">$</span>Age, <span class="at">breaks =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="cn">Inf</span>, <span class="dv">4</span>, <span class="dv">14</span>, <span class="dv">24</span>, <span class="dv">44</span>, <span class="dv">64</span>, <span class="cn">Inf</span>), <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"0-4"</span>, <span class="st">"5-14"</span>, <span class="st">"15-24"</span>, <span class="st">"25-44"</span>, <span class="st">"45-64"</span>, <span class="st">"65+"</span>)))</span>
 <span id="cb69-34"><a href="#cb69-34" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb69-35"><a href="#cb69-35" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb69-36"><a href="#cb69-36" aria-hidden="true" tabindex="-1"></a><span class="co"># Labels</span></span>
+<span id="cb69-35"><a href="#cb69-35" aria-hidden="true" tabindex="-1"></a><span class="co"># Move `age_group` to be next to `Age` column</span></span>
+<span id="cb69-36"><a href="#cb69-36" aria-hidden="true" tabindex="-1"></a>topic <span class="ot">&lt;-</span> topic <span class="sc">|&gt;</span> <span class="fu">relocate</span>(age_group, <span class="at">.after =</span> Age)</span>
 <span id="cb69-37"><a href="#cb69-37" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb69-38"><a href="#cb69-38" aria-hidden="true" tabindex="-1"></a><span class="co"># Change datatypes of  columns to characters so they can be joined on</span></span>
-<span id="cb69-39"><a href="#cb69-39" aria-hidden="true" tabindex="-1"></a>topic <span class="ot">&lt;-</span> topic <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="fu">across</span>(<span class="fu">c</span>(Body_Part, Sex, Diagnosis, Disposition, Location, Product_1, Product_2, Product_3), as.character))</span>
+<span id="cb69-38"><a href="#cb69-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb69-39"><a href="#cb69-39" aria-hidden="true" tabindex="-1"></a><span class="co"># Labels</span></span>
 <span id="cb69-40"><a href="#cb69-40" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb69-41"><a href="#cb69-41" aria-hidden="true" tabindex="-1"></a>url <span class="ot">&lt;-</span> <span class="st">"https://bryantstats.github.io/math421/data/neiss/"</span></span>
-<span id="cb69-42"><a href="#cb69-42" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb69-43"><a href="#cb69-43" aria-hidden="true" tabindex="-1"></a><span class="co"># Left join lookup tables</span></span>
-<span id="cb69-44"><a href="#cb69-44" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb69-45"><a href="#cb69-45" aria-hidden="true" tabindex="-1"></a><span class="co"># `Body_Part`</span></span>
-<span id="cb69-46"><a href="#cb69-46" aria-hidden="true" tabindex="-1"></a>body_lab <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="fu">paste0</span>(url, <span class="st">"body_part.csv"</span>), <span class="at">col_types =</span> <span class="fu">cols</span>(<span class="at">.default =</span> <span class="st">"c"</span>))</span>
-<span id="cb69-47"><a href="#cb69-47" aria-hidden="true" tabindex="-1"></a>topic <span class="ot">&lt;-</span> topic <span class="sc">|&gt;</span> <span class="fu">left_join</span>(body_lab, <span class="at">by =</span> <span class="st">"Body_Part"</span>)</span>
-<span id="cb69-48"><a href="#cb69-48" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb69-49"><a href="#cb69-49" aria-hidden="true" tabindex="-1"></a><span class="co"># `Sex`</span></span>
-<span id="cb69-50"><a href="#cb69-50" aria-hidden="true" tabindex="-1"></a>sex_lab <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="fu">paste0</span>(url, <span class="st">"sex.csv"</span>), <span class="at">col_types =</span> <span class="fu">cols</span>(<span class="at">.default =</span> <span class="st">"c"</span>))</span>
-<span id="cb69-51"><a href="#cb69-51" aria-hidden="true" tabindex="-1"></a>topic <span class="ot">&lt;-</span> topic <span class="sc">|&gt;</span> <span class="fu">left_join</span>(sex_lab, <span class="at">by =</span> <span class="st">"Sex"</span>)</span>
-<span id="cb69-52"><a href="#cb69-52" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb69-53"><a href="#cb69-53" aria-hidden="true" tabindex="-1"></a><span class="co"># `Diagnosis`</span></span>
-<span id="cb69-54"><a href="#cb69-54" aria-hidden="true" tabindex="-1"></a>diagnosis_lab <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="fu">paste0</span>(url, <span class="st">"diagnosis.csv"</span>), <span class="at">col_types =</span> <span class="fu">cols</span>(<span class="at">.default =</span> <span class="st">"c"</span>))</span>
-<span id="cb69-55"><a href="#cb69-55" aria-hidden="true" tabindex="-1"></a>topic <span class="ot">&lt;-</span> topic <span class="sc">|&gt;</span> <span class="fu">left_join</span>(diagnosis_lab, <span class="at">by =</span> <span class="st">"Diagnosis"</span>)</span>
-<span id="cb69-56"><a href="#cb69-56" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb69-57"><a href="#cb69-57" aria-hidden="true" tabindex="-1"></a><span class="co"># `Disposition`</span></span>
-<span id="cb69-58"><a href="#cb69-58" aria-hidden="true" tabindex="-1"></a>disposition_lab <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="fu">paste0</span>(url, <span class="st">"disposition.csv"</span>), <span class="at">col_types =</span> <span class="fu">cols</span>(<span class="at">.default =</span> <span class="st">"c"</span>))</span>
-<span id="cb69-59"><a href="#cb69-59" aria-hidden="true" tabindex="-1"></a>topic <span class="ot">&lt;-</span> topic <span class="sc">|&gt;</span> <span class="fu">left_join</span>(disposition_lab, <span class="at">by =</span> <span class="st">"Disposition"</span>)</span>
-<span id="cb69-60"><a href="#cb69-60" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb69-61"><a href="#cb69-61" aria-hidden="true" tabindex="-1"></a><span class="co"># `Location`</span></span>
-<span id="cb69-62"><a href="#cb69-62" aria-hidden="true" tabindex="-1"></a>location_lab <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="fu">paste0</span>(url, <span class="st">"location.csv"</span>), <span class="at">col_types =</span> <span class="fu">cols</span>(<span class="at">.default =</span> <span class="st">"c"</span>))</span>
-<span id="cb69-63"><a href="#cb69-63" aria-hidden="true" tabindex="-1"></a>topic <span class="ot">&lt;-</span> topic <span class="sc">|&gt;</span> <span class="fu">left_join</span>(location_lab, <span class="at">by =</span> <span class="st">"Location"</span>)</span>
-<span id="cb69-64"><a href="#cb69-64" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb69-65"><a href="#cb69-65" aria-hidden="true" tabindex="-1"></a><span class="co"># `Product`</span></span>
-<span id="cb69-66"><a href="#cb69-66" aria-hidden="true" tabindex="-1"></a>product_lab <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="fu">paste0</span>(url, <span class="st">"products.csv"</span>), <span class="at">col_types =</span> <span class="fu">cols</span>(<span class="at">.default =</span> <span class="st">"c"</span>))</span>
-<span id="cb69-67"><a href="#cb69-67" aria-hidden="true" tabindex="-1"></a>product_lab <span class="ot">&lt;-</span> product_lab <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">Product =</span> <span class="fu">as.character</span>(Product))</span>
-<span id="cb69-68"><a href="#cb69-68" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb69-69"><a href="#cb69-69" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb69-70"><a href="#cb69-70" aria-hidden="true" tabindex="-1"></a>topic <span class="ot">&lt;-</span> topic <span class="sc">|&gt;</span> <span class="fu">left_join</span>(product_lab, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"Product_1"</span> <span class="ot">=</span> <span class="st">"Product"</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb69-71"><a href="#cb69-71" aria-hidden="true" tabindex="-1"></a>            <span class="fu">rename</span>(<span class="at">product_1 =</span> product) <span class="sc">|&gt;</span> </span>
-<span id="cb69-72"><a href="#cb69-72" aria-hidden="true" tabindex="-1"></a>            <span class="fu">left_join</span>(product_lab, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"Product_2"</span> <span class="ot">=</span> <span class="st">"Product"</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb69-73"><a href="#cb69-73" aria-hidden="true" tabindex="-1"></a>            <span class="fu">rename</span>(<span class="at">product_2 =</span> product) <span class="sc">|&gt;</span></span>
-<span id="cb69-74"><a href="#cb69-74" aria-hidden="true" tabindex="-1"></a>            <span class="fu">left_join</span>(product_lab, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"Product_3"</span> <span class="ot">=</span> <span class="st">"Product"</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb69-75"><a href="#cb69-75" aria-hidden="true" tabindex="-1"></a>            <span class="fu">rename</span>(<span class="at">product_3 =</span> product)</span>
-<span id="cb69-76"><a href="#cb69-76" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb69-77"><a href="#cb69-77" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb69-78"><a href="#cb69-78" aria-hidden="true" tabindex="-1"></a><span class="co"># Relocate the columns</span></span>
-<span id="cb69-79"><a href="#cb69-79" aria-hidden="true" tabindex="-1"></a>topic <span class="ot">&lt;-</span> topic <span class="sc">|&gt;</span> <span class="fu">relocate</span>(body_part, <span class="at">.after =</span> Body_Part)</span>
-<span id="cb69-80"><a href="#cb69-80" aria-hidden="true" tabindex="-1"></a>topic <span class="ot">&lt;-</span> topic <span class="sc">|&gt;</span> <span class="fu">relocate</span>(sex, <span class="at">.after =</span> Sex)</span>
-<span id="cb69-81"><a href="#cb69-81" aria-hidden="true" tabindex="-1"></a>topic <span class="ot">&lt;-</span> topic <span class="sc">|&gt;</span> <span class="fu">relocate</span>(diagnosis, <span class="at">.after =</span> Diagnosis)</span>
-<span id="cb69-82"><a href="#cb69-82" aria-hidden="true" tabindex="-1"></a>topic <span class="ot">&lt;-</span> topic <span class="sc">|&gt;</span> <span class="fu">relocate</span>(disposition, <span class="at">.after =</span> Disposition)</span>
-<span id="cb69-83"><a href="#cb69-83" aria-hidden="true" tabindex="-1"></a>topic <span class="ot">&lt;-</span> topic <span class="sc">|&gt;</span> <span class="fu">relocate</span>(location, <span class="at">.after =</span> Location)</span>
-<span id="cb69-84"><a href="#cb69-84" aria-hidden="true" tabindex="-1"></a>topic <span class="ot">&lt;-</span> topic <span class="sc">|&gt;</span> <span class="fu">relocate</span>(product_1, <span class="at">.after =</span> Product_1)</span>
-<span id="cb69-85"><a href="#cb69-85" aria-hidden="true" tabindex="-1"></a>topic <span class="ot">&lt;-</span> topic <span class="sc">|&gt;</span> <span class="fu">relocate</span>(product_2, <span class="at">.after =</span> Product_2)</span>
-<span id="cb69-86"><a href="#cb69-86" aria-hidden="true" tabindex="-1"></a>topic <span class="ot">&lt;-</span> topic <span class="sc">|&gt;</span> <span class="fu">relocate</span>(product_3, <span class="at">.after =</span> Product_3)</span>
-<span id="cb69-87"><a href="#cb69-87" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb69-88"><a href="#cb69-88" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb69-89"><a href="#cb69-89" aria-hidden="true" tabindex="-1"></a><span class="co"># Missing values</span></span>
-<span id="cb69-90"><a href="#cb69-90" aria-hidden="true" tabindex="-1"></a>topic <span class="ot">&lt;-</span> topic <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">sex =</span> <span class="fu">na_if</span>(sex, <span class="st">"Not recorded"</span>),</span>
-<span id="cb69-91"><a href="#cb69-91" aria-hidden="true" tabindex="-1"></a>                   <span class="at">Race =</span> <span class="fu">na_if</span>(Race, <span class="st">"0"</span>),</span>
-<span id="cb69-92"><a href="#cb69-92" aria-hidden="true" tabindex="-1"></a>                   <span class="at">location =</span> <span class="fu">na_if</span>(location, <span class="st">"Not recorded"</span>),</span>
-<span id="cb69-93"><a href="#cb69-93" aria-hidden="true" tabindex="-1"></a>                   <span class="at">disposition =</span> <span class="fu">na_if</span>(disposition, <span class="st">"Not recorded"</span>),</span>
-<span id="cb69-94"><a href="#cb69-94" aria-hidden="true" tabindex="-1"></a>                   <span class="at">body_part =</span> <span class="fu">na_if</span>(body_part, <span class="st">"Not recorded"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb69-41"><a href="#cb69-41" aria-hidden="true" tabindex="-1"></a><span class="co"># Change datatypes of  columns to characters so they can be joined on</span></span>
+<span id="cb69-42"><a href="#cb69-42" aria-hidden="true" tabindex="-1"></a>topic <span class="ot">&lt;-</span> topic <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="fu">across</span>(<span class="fu">c</span>(Body_Part, Sex, Diagnosis, Disposition, Location, Product_1, Product_2, Product_3), as.character))</span>
+<span id="cb69-43"><a href="#cb69-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb69-44"><a href="#cb69-44" aria-hidden="true" tabindex="-1"></a>url <span class="ot">&lt;-</span> <span class="st">"https://bryantstats.github.io/math421/data/neiss/"</span></span>
+<span id="cb69-45"><a href="#cb69-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb69-46"><a href="#cb69-46" aria-hidden="true" tabindex="-1"></a><span class="co"># Left join lookup tables</span></span>
+<span id="cb69-47"><a href="#cb69-47" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb69-48"><a href="#cb69-48" aria-hidden="true" tabindex="-1"></a><span class="co"># `Body_Part`</span></span>
+<span id="cb69-49"><a href="#cb69-49" aria-hidden="true" tabindex="-1"></a>body_lab <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="fu">paste0</span>(url, <span class="st">"body_part.csv"</span>), <span class="at">col_types =</span> <span class="fu">cols</span>(<span class="at">.default =</span> <span class="st">"c"</span>))</span>
+<span id="cb69-50"><a href="#cb69-50" aria-hidden="true" tabindex="-1"></a>topic <span class="ot">&lt;-</span> topic <span class="sc">|&gt;</span> <span class="fu">left_join</span>(body_lab, <span class="at">by =</span> <span class="st">"Body_Part"</span>)</span>
+<span id="cb69-51"><a href="#cb69-51" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb69-52"><a href="#cb69-52" aria-hidden="true" tabindex="-1"></a><span class="co"># `Sex`</span></span>
+<span id="cb69-53"><a href="#cb69-53" aria-hidden="true" tabindex="-1"></a>sex_lab <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="fu">paste0</span>(url, <span class="st">"sex.csv"</span>), <span class="at">col_types =</span> <span class="fu">cols</span>(<span class="at">.default =</span> <span class="st">"c"</span>))</span>
+<span id="cb69-54"><a href="#cb69-54" aria-hidden="true" tabindex="-1"></a>topic <span class="ot">&lt;-</span> topic <span class="sc">|&gt;</span> <span class="fu">left_join</span>(sex_lab, <span class="at">by =</span> <span class="st">"Sex"</span>)</span>
+<span id="cb69-55"><a href="#cb69-55" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb69-56"><a href="#cb69-56" aria-hidden="true" tabindex="-1"></a><span class="co"># `Diagnosis`</span></span>
+<span id="cb69-57"><a href="#cb69-57" aria-hidden="true" tabindex="-1"></a>diagnosis_lab <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="fu">paste0</span>(url, <span class="st">"diagnosis.csv"</span>), <span class="at">col_types =</span> <span class="fu">cols</span>(<span class="at">.default =</span> <span class="st">"c"</span>))</span>
+<span id="cb69-58"><a href="#cb69-58" aria-hidden="true" tabindex="-1"></a>topic <span class="ot">&lt;-</span> topic <span class="sc">|&gt;</span> <span class="fu">left_join</span>(diagnosis_lab, <span class="at">by =</span> <span class="st">"Diagnosis"</span>)</span>
+<span id="cb69-59"><a href="#cb69-59" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb69-60"><a href="#cb69-60" aria-hidden="true" tabindex="-1"></a><span class="co"># `Disposition`</span></span>
+<span id="cb69-61"><a href="#cb69-61" aria-hidden="true" tabindex="-1"></a>disposition_lab <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="fu">paste0</span>(url, <span class="st">"disposition.csv"</span>), <span class="at">col_types =</span> <span class="fu">cols</span>(<span class="at">.default =</span> <span class="st">"c"</span>))</span>
+<span id="cb69-62"><a href="#cb69-62" aria-hidden="true" tabindex="-1"></a>topic <span class="ot">&lt;-</span> topic <span class="sc">|&gt;</span> <span class="fu">left_join</span>(disposition_lab, <span class="at">by =</span> <span class="st">"Disposition"</span>)</span>
+<span id="cb69-63"><a href="#cb69-63" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb69-64"><a href="#cb69-64" aria-hidden="true" tabindex="-1"></a><span class="co"># `Location`</span></span>
+<span id="cb69-65"><a href="#cb69-65" aria-hidden="true" tabindex="-1"></a>location_lab <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="fu">paste0</span>(url, <span class="st">"location.csv"</span>), <span class="at">col_types =</span> <span class="fu">cols</span>(<span class="at">.default =</span> <span class="st">"c"</span>))</span>
+<span id="cb69-66"><a href="#cb69-66" aria-hidden="true" tabindex="-1"></a>topic <span class="ot">&lt;-</span> topic <span class="sc">|&gt;</span> <span class="fu">left_join</span>(location_lab, <span class="at">by =</span> <span class="st">"Location"</span>)</span>
+<span id="cb69-67"><a href="#cb69-67" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb69-68"><a href="#cb69-68" aria-hidden="true" tabindex="-1"></a><span class="co"># `Product`</span></span>
+<span id="cb69-69"><a href="#cb69-69" aria-hidden="true" tabindex="-1"></a>product_lab <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="fu">paste0</span>(url, <span class="st">"products.csv"</span>), <span class="at">col_types =</span> <span class="fu">cols</span>(<span class="at">.default =</span> <span class="st">"c"</span>))</span>
+<span id="cb69-70"><a href="#cb69-70" aria-hidden="true" tabindex="-1"></a>product_lab <span class="ot">&lt;-</span> product_lab <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">Product =</span> <span class="fu">as.character</span>(Product))</span>
+<span id="cb69-71"><a href="#cb69-71" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb69-72"><a href="#cb69-72" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb69-73"><a href="#cb69-73" aria-hidden="true" tabindex="-1"></a>topic <span class="ot">&lt;-</span> topic <span class="sc">|&gt;</span> <span class="fu">left_join</span>(product_lab, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"Product_1"</span> <span class="ot">=</span> <span class="st">"Product"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb69-74"><a href="#cb69-74" aria-hidden="true" tabindex="-1"></a>            <span class="fu">rename</span>(<span class="at">product_1 =</span> product) <span class="sc">|&gt;</span> </span>
+<span id="cb69-75"><a href="#cb69-75" aria-hidden="true" tabindex="-1"></a>            <span class="fu">left_join</span>(product_lab, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"Product_2"</span> <span class="ot">=</span> <span class="st">"Product"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb69-76"><a href="#cb69-76" aria-hidden="true" tabindex="-1"></a>            <span class="fu">rename</span>(<span class="at">product_2 =</span> product) <span class="sc">|&gt;</span></span>
+<span id="cb69-77"><a href="#cb69-77" aria-hidden="true" tabindex="-1"></a>            <span class="fu">left_join</span>(product_lab, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"Product_3"</span> <span class="ot">=</span> <span class="st">"Product"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb69-78"><a href="#cb69-78" aria-hidden="true" tabindex="-1"></a>            <span class="fu">rename</span>(<span class="at">product_3 =</span> product)</span>
+<span id="cb69-79"><a href="#cb69-79" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb69-80"><a href="#cb69-80" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb69-81"><a href="#cb69-81" aria-hidden="true" tabindex="-1"></a><span class="co"># Relocate the columns</span></span>
+<span id="cb69-82"><a href="#cb69-82" aria-hidden="true" tabindex="-1"></a>topic <span class="ot">&lt;-</span> topic <span class="sc">|&gt;</span> <span class="fu">relocate</span>(body_part, <span class="at">.after =</span> Body_Part)</span>
+<span id="cb69-83"><a href="#cb69-83" aria-hidden="true" tabindex="-1"></a>topic <span class="ot">&lt;-</span> topic <span class="sc">|&gt;</span> <span class="fu">relocate</span>(sex, <span class="at">.after =</span> Sex)</span>
+<span id="cb69-84"><a href="#cb69-84" aria-hidden="true" tabindex="-1"></a>topic <span class="ot">&lt;-</span> topic <span class="sc">|&gt;</span> <span class="fu">relocate</span>(diagnosis, <span class="at">.after =</span> Diagnosis)</span>
+<span id="cb69-85"><a href="#cb69-85" aria-hidden="true" tabindex="-1"></a>topic <span class="ot">&lt;-</span> topic <span class="sc">|&gt;</span> <span class="fu">relocate</span>(disposition, <span class="at">.after =</span> Disposition)</span>
+<span id="cb69-86"><a href="#cb69-86" aria-hidden="true" tabindex="-1"></a>topic <span class="ot">&lt;-</span> topic <span class="sc">|&gt;</span> <span class="fu">relocate</span>(location, <span class="at">.after =</span> Location)</span>
+<span id="cb69-87"><a href="#cb69-87" aria-hidden="true" tabindex="-1"></a>topic <span class="ot">&lt;-</span> topic <span class="sc">|&gt;</span> <span class="fu">relocate</span>(product_1, <span class="at">.after =</span> Product_1)</span>
+<span id="cb69-88"><a href="#cb69-88" aria-hidden="true" tabindex="-1"></a>topic <span class="ot">&lt;-</span> topic <span class="sc">|&gt;</span> <span class="fu">relocate</span>(product_2, <span class="at">.after =</span> Product_2)</span>
+<span id="cb69-89"><a href="#cb69-89" aria-hidden="true" tabindex="-1"></a>topic <span class="ot">&lt;-</span> topic <span class="sc">|&gt;</span> <span class="fu">relocate</span>(product_3, <span class="at">.after =</span> Product_3)</span>
+<span id="cb69-90"><a href="#cb69-90" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb69-91"><a href="#cb69-91" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb69-92"><a href="#cb69-92" aria-hidden="true" tabindex="-1"></a><span class="co"># Missing values</span></span>
+<span id="cb69-93"><a href="#cb69-93" aria-hidden="true" tabindex="-1"></a>topic <span class="ot">&lt;-</span> topic <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">sex =</span> <span class="fu">na_if</span>(sex, <span class="st">"Not recorded"</span>),</span>
+<span id="cb69-94"><a href="#cb69-94" aria-hidden="true" tabindex="-1"></a>                   <span class="at">Race =</span> <span class="fu">na_if</span>(Race, <span class="st">"0"</span>),</span>
+<span id="cb69-95"><a href="#cb69-95" aria-hidden="true" tabindex="-1"></a>                   <span class="at">location =</span> <span class="fu">na_if</span>(location, <span class="st">"Not recorded"</span>),</span>
+<span id="cb69-96"><a href="#cb69-96" aria-hidden="true" tabindex="-1"></a>                   <span class="at">disposition =</span> <span class="fu">na_if</span>(disposition, <span class="st">"Not recorded"</span>),</span>
+<span id="cb69-97"><a href="#cb69-97" aria-hidden="true" tabindex="-1"></a>                   <span class="at">body_part =</span> <span class="fu">na_if</span>(body_part, <span class="st">"Not recorded"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb70"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb70-1"><a href="#cb70-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Add `year` and `admitted`</span></span>
@@ -657,6 +660,407 @@ e.g.:
 <h4 class="anchored" data-anchor-id="save-with-write_rdstopic-topic.rds.-from-now-on-read-only-this-file-not-the-large-ones.">12.) <strong>Save</strong> with <code>write_rds(topic, "topic.rds")</code>. From now on, read only this file, not the large ones.</h4>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb73"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb73-1"><a href="#cb73-1" aria-hidden="true" tabindex="-1"></a><span class="fu">write_rds</span>(topic, <span class="st">"topic.rds"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+</section>
+<section id="data-wrangling" class="level3">
+<h3 class="anchored" data-anchor-id="data-wrangling">2.3 Data Wrangling</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb74"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb74-1"><a href="#cb74-1" aria-hidden="true" tabindex="-1"></a>topic <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"topic.rds"</span>)</span>
+<span id="cb74-2"><a href="#cb74-2" aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(topic)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 5166   38</code></pre>
+</div>
+</div>
+<section id="over-the-years.-find-the-national-estimate-for-each-year." class="level4">
+<h4 class="anchored" data-anchor-id="over-the-years.-find-the-national-estimate-for-each-year.">13.) <strong>Over the years.</strong> Find the national estimate for each year.</h4>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb76"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb76-1"><a href="#cb76-1" aria-hidden="true" tabindex="-1"></a>topic <span class="sc">|&gt;</span> <span class="fu">group_by</span>(year) <span class="sc">|&gt;</span> <span class="fu">summarise</span>(<span class="at">cases =</span> <span class="fu">n</span>(), <span class="at">estimate =</span> <span class="fu">sum</span>(Weight))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 7 × 3
+   year cases estimate
+  &lt;dbl&gt; &lt;int&gt;    &lt;dbl&gt;
+1  2019   882   28048.
+2  2020   321   10071.
+3  2021   572   15882.
+4  2022   723   22591.
+5  2023   781   24659.
+6  2024   884   31940.
+7  2025  1003   32671.</code></pre>
+</div>
+</div>
+</section>
+<section id="who-is-hurt.-what-percentage-of-the-estimated-er-visits-are-male-and-female" class="level4">
+<h4 class="anchored" data-anchor-id="who-is-hurt.-what-percentage-of-the-estimated-er-visits-are-male-and-female">14.) <strong>Who is hurt.</strong> What percentage of the estimated ER visits are male and female?</h4>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb78"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb78-1"><a href="#cb78-1" aria-hidden="true" tabindex="-1"></a>topic <span class="sc">|&gt;</span> </span>
+<span id="cb78-2"><a href="#cb78-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(sex)) <span class="sc">|&gt;</span> </span>
+<span id="cb78-3"><a href="#cb78-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(sex) <span class="sc">|&gt;</span> </span>
+<span id="cb78-4"><a href="#cb78-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">estimate =</span> <span class="fu">sum</span>(Weight)) <span class="sc">|&gt;</span> </span>
+<span id="cb78-5"><a href="#cb78-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">percent =</span> <span class="dv">100</span> <span class="sc">*</span> estimate<span class="sc">/</span><span class="fu">sum</span>(estimate))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 2 × 3
+  sex    estimate percent
+  &lt;chr&gt;     &lt;dbl&gt;   &lt;dbl&gt;
+1 Female   82506.    49.7
+2 Male     83347.    50.3</code></pre>
+</div>
+</div>
+</section>
+<section id="injuries.-what-are-the-5-most-common-diagnoses-of-estimated-visits" class="level4">
+<h4 class="anchored" data-anchor-id="injuries.-what-are-the-5-most-common-diagnoses-of-estimated-visits">15.) <strong>Injuries.</strong> What are the 5 most common diagnoses (% of estimated visits)?</h4>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb80"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb80-1"><a href="#cb80-1" aria-hidden="true" tabindex="-1"></a>topic <span class="sc">|&gt;</span> </span>
+<span id="cb80-2"><a href="#cb80-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(diagnosis)) <span class="sc">|&gt;</span> </span>
+<span id="cb80-3"><a href="#cb80-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(diagnosis) <span class="sc">|&gt;</span> </span>
+<span id="cb80-4"><a href="#cb80-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">estimate =</span> <span class="fu">sum</span>(Weight)) <span class="sc">|&gt;</span> </span>
+<span id="cb80-5"><a href="#cb80-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">percent =</span> <span class="dv">100</span> <span class="sc">*</span> estimate<span class="sc">/</span><span class="fu">sum</span>(estimate)) <span class="sc">|&gt;</span> </span>
+<span id="cb80-6"><a href="#cb80-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_max</span>(estimate, <span class="at">n=</span><span class="dv">5</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 5 × 3
+  diagnosis          estimate percent
+  &lt;chr&gt;                 &lt;dbl&gt;   &lt;dbl&gt;
+1 Other/not stated     67948.   41.0 
+2 Strain/sprain        43973.   26.5 
+3 Fracture             22164.   13.4 
+4 Contusion/abrasion    9745.    5.88
+5 Laceration            7879.    4.75</code></pre>
+</div>
+</div>
+</section>
+<section id="place.-what-percentage-of-visits-happen-at-each-location" class="level4">
+<h4 class="anchored" data-anchor-id="place.-what-percentage-of-visits-happen-at-each-location">16.) <strong>Place.</strong> What percentage of visits happen at each location?</h4>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb82"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb82-1"><a href="#cb82-1" aria-hidden="true" tabindex="-1"></a>topic <span class="sc">|&gt;</span> </span>
+<span id="cb82-2"><a href="#cb82-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(location) <span class="sc">|&gt;</span> </span>
+<span id="cb82-3"><a href="#cb82-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">estimate =</span> <span class="fu">sum</span>(Weight)) <span class="sc">|&gt;</span> </span>
+<span id="cb82-4"><a href="#cb82-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">percent =</span> <span class="dv">100</span> <span class="sc">*</span> estimate<span class="sc">/</span><span class="fu">sum</span>(estimate))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 8 × 3
+  location                estimate percent
+  &lt;chr&gt;                      &lt;dbl&gt;   &lt;dbl&gt;
+1 Farm/ranch                  64.7  0.0390
+2 Home                      1320.   0.796 
+3 Industrial                  17.5  0.0106
+4 Other public property     8370.   5.05  
+5 School/daycare           46102.  27.8   
+6 Sports/recreation place  85440.  51.5   
+7 Street or highway         7841.   4.73  
+8 &lt;NA&gt;                     16705.  10.1   </code></pre>
+</div>
+</div>
+</section>
+<section id="time.-which-month-has-the-most-estimated-er-visits-on-average-per-year" class="level4">
+<h4 class="anchored" data-anchor-id="time.-which-month-has-the-most-estimated-er-visits-on-average-per-year">17.) <strong>Time.</strong> Which month has the most estimated ER visits, on average per year?</h4>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb84"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb84-1"><a href="#cb84-1" aria-hidden="true" tabindex="-1"></a>topic <span class="sc">|&gt;</span> </span>
+<span id="cb84-2"><a href="#cb84-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(month) <span class="sc">|&gt;</span> </span>
+<span id="cb84-3"><a href="#cb84-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">average_estimate =</span> <span class="fu">sum</span>(Weight<span class="sc">/</span><span class="dv">7</span>)) <span class="sc">|&gt;</span> </span>
+<span id="cb84-4"><a href="#cb84-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">percent =</span> <span class="dv">100</span> <span class="sc">*</span> average_estimate<span class="sc">/</span><span class="fu">sum</span>(average_estimate)) <span class="sc">|&gt;</span> </span>
+<span id="cb84-5"><a href="#cb84-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="sc">-</span>average_estimate)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 12 × 3
+   month average_estimate percent
+   &lt;ord&gt;            &lt;dbl&gt;   &lt;dbl&gt;
+ 1 Apr              4870.   20.6 
+ 2 May              3665.   15.5 
+ 3 Mar              3590.   15.2 
+ 4 Oct              2123.    8.96
+ 5 Sep              1976.    8.34
+ 6 Feb              1839.    7.76
+ 7 Nov              1005.    4.24
+ 8 Jun               993.    4.19
+ 9 Aug               940.    3.97
+10 Jul               940.    3.97
+11 Jan               936.    3.95
+12 Dec               817.    3.45</code></pre>
+</div>
+</div>
+</section>
+<section id="admission.-what-percentage-of-your-topics-er-visits-end-in-admission" class="level4">
+<h4 class="anchored" data-anchor-id="admission.-what-percentage-of-your-topics-er-visits-end-in-admission">18.) <strong>Admission.</strong> What percentage of your topic’s ER visits end in admission?</h4>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb86"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb86-1"><a href="#cb86-1" aria-hidden="true" tabindex="-1"></a>topic <span class="sc">|&gt;</span> </span>
+<span id="cb86-2"><a href="#cb86-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(admitted)) <span class="sc">|&gt;</span> </span>
+<span id="cb86-3"><a href="#cb86-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">percent_admitted =</span> <span class="dv">100</span> <span class="sc">*</span> <span class="fu">sum</span>(Weight[admitted <span class="sc">==</span> <span class="st">"yes"</span>]) <span class="sc">/</span> <span class="fu">sum</span>(Weight))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 1 × 1
+  percent_admitted
+             &lt;dbl&gt;
+1             4.86</code></pre>
+</div>
+</div>
+</section>
+<section id="write-a-paragraph-summarizing-your-findings." class="level4">
+<h4 class="anchored" data-anchor-id="write-a-paragraph-summarizing-your-findings.">19.) Write a paragraph summarizing your findings.</h4>
+</section>
+</section>
+<section id="visualization" class="level3">
+<h3 class="anchored" data-anchor-id="visualization">2.4 Visualization</h3>
+<section id="trend-estimated-er-visits-per-year-2019-2025." class="level4">
+<h4 class="anchored" data-anchor-id="trend-estimated-er-visits-per-year-2019-2025.">20.) <strong>Trend:</strong> estimated ER visits per year, 2019-2025.</h4>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb88"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb88-1"><a href="#cb88-1" aria-hidden="true" tabindex="-1"></a>trend <span class="ot">&lt;-</span> topic <span class="sc">|&gt;</span> </span>
+<span id="cb88-2"><a href="#cb88-2" aria-hidden="true" tabindex="-1"></a>          <span class="fu">group_by</span>(year) <span class="sc">|&gt;</span> </span>
+<span id="cb88-3"><a href="#cb88-3" aria-hidden="true" tabindex="-1"></a>          <span class="fu">summarise</span>(<span class="at">estimate =</span> <span class="fu">sum</span>(Weight)) <span class="sc">|&gt;</span> </span>
+<span id="cb88-4"><a href="#cb88-4" aria-hidden="true" tabindex="-1"></a>          <span class="fu">ggplot</span>(<span class="at">mapping =</span> <span class="fu">aes</span>(<span class="at">x =</span> year, <span class="at">y =</span> estimate)) <span class="sc">+</span> </span>
+<span id="cb88-5"><a href="#cb88-5" aria-hidden="true" tabindex="-1"></a>          <span class="fu">geom_line</span>() <span class="sc">+</span> </span>
+<span id="cb88-6"><a href="#cb88-6" aria-hidden="true" tabindex="-1"></a>          <span class="fu">geom_point</span>() <span class="sc">+</span></span>
+<span id="cb88-7"><a href="#cb88-7" aria-hidden="true" tabindex="-1"></a>          <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Year"</span>,</span>
+<span id="cb88-8"><a href="#cb88-8" aria-hidden="true" tabindex="-1"></a>               <span class="at">y =</span> <span class="st">"Estimated ER Visits"</span>,</span>
+<span id="cb88-9"><a href="#cb88-9" aria-hidden="true" tabindex="-1"></a>               <span class="at">title =</span> <span class="st">"Estimated ER Visits Over Time: On the Rise Since 2020"</span>)</span>
+<span id="cb88-10"><a href="#cb88-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb88-11"><a href="#cb88-11" aria-hidden="true" tabindex="-1"></a>trend</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="code_files/figure-html/unnamed-chunk-22-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb89"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb89-1"><a href="#cb89-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggsave</span>(<span class="at">filename =</span> <span class="st">'trend.png'</span>, <span class="at">plot =</span> trend)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Saving 7 x 5 in image</code></pre>
+</div>
+</div>
+</section>
+<section id="season-average-estimated-er-visits-per-month." class="level4">
+<h4 class="anchored" data-anchor-id="season-average-estimated-er-visits-per-month.">21.) <strong>Season:</strong> average estimated ER visits per month.</h4>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb91"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb91-1"><a href="#cb91-1" aria-hidden="true" tabindex="-1"></a>season <span class="ot">&lt;-</span> topic <span class="sc">|&gt;</span> </span>
+<span id="cb91-2"><a href="#cb91-2" aria-hidden="true" tabindex="-1"></a>            <span class="fu">group_by</span>(month) <span class="sc">|&gt;</span> </span>
+<span id="cb91-3"><a href="#cb91-3" aria-hidden="true" tabindex="-1"></a>            <span class="fu">summarise</span>(<span class="at">estimate =</span> <span class="fu">sum</span>(Weight)<span class="sc">/</span><span class="dv">7</span>) <span class="sc">|&gt;</span> </span>
+<span id="cb91-4"><a href="#cb91-4" aria-hidden="true" tabindex="-1"></a>            <span class="fu">ggplot</span>(<span class="at">mapping =</span> <span class="fu">aes</span>(<span class="at">x =</span> month, <span class="at">y =</span> estimate)) <span class="sc">+</span></span>
+<span id="cb91-5"><a href="#cb91-5" aria-hidden="true" tabindex="-1"></a>            <span class="fu">geom_col</span>(<span class="at">fill =</span> <span class="st">"lightblue"</span>) <span class="sc">+</span></span>
+<span id="cb91-6"><a href="#cb91-6" aria-hidden="true" tabindex="-1"></a>            <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Month"</span>,</span>
+<span id="cb91-7"><a href="#cb91-7" aria-hidden="true" tabindex="-1"></a>                 <span class="at">y =</span> <span class="st">"Estimated ER Visits"</span>,</span>
+<span id="cb91-8"><a href="#cb91-8" aria-hidden="true" tabindex="-1"></a>                 <span class="at">title =</span> <span class="st">"Estimated ER Visits per Month: Peak in Spring"</span>)</span>
+<span id="cb91-9"><a href="#cb91-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb91-10"><a href="#cb91-10" aria-hidden="true" tabindex="-1"></a>season</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="code_files/figure-html/unnamed-chunk-23-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb92"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb92-1"><a href="#cb92-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggsave</span>(<span class="at">filename =</span> <span class="st">'season.png'</span>, <span class="at">plot =</span> season)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Saving 7 x 5 in image</code></pre>
+</div>
+</div>
+</section>
+<section id="age-age-distribution-for-males-and-females." class="level4">
+<h4 class="anchored" data-anchor-id="age-age-distribution-for-males-and-females.">22.) <strong>Age:</strong> age distribution for males and females.</h4>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb94"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb94-1"><a href="#cb94-1" aria-hidden="true" tabindex="-1"></a>age <span class="ot">&lt;-</span> topic <span class="sc">|&gt;</span> </span>
+<span id="cb94-2"><a href="#cb94-2" aria-hidden="true" tabindex="-1"></a>        <span class="fu">filter</span>(sex <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"Male"</span>, <span class="st">"Female"</span>)) <span class="sc">|&gt;</span> </span>
+<span id="cb94-3"><a href="#cb94-3" aria-hidden="true" tabindex="-1"></a>        <span class="fu">ggplot</span>(<span class="at">mapping =</span> <span class="fu">aes</span>(<span class="at">x =</span> Age, <span class="at">fill =</span> sex)) <span class="sc">+</span></span>
+<span id="cb94-4"><a href="#cb94-4" aria-hidden="true" tabindex="-1"></a>        <span class="fu">geom_histogram</span>(<span class="fu">aes</span>(<span class="at">weight =</span> Weight)) <span class="sc">+</span> </span>
+<span id="cb94-5"><a href="#cb94-5" aria-hidden="true" tabindex="-1"></a>        <span class="fu">facet_wrap</span>(<span class="sc">~</span> sex, <span class="at">ncol =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb94-6"><a href="#cb94-6" aria-hidden="true" tabindex="-1"></a>        <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"Male"</span> <span class="ot">=</span> <span class="st">"lightblue"</span>, <span class="st">"Female"</span> <span class="ot">=</span> <span class="st">"lightpink"</span>)) <span class="sc">+</span> <span class="fu">guides</span>(<span class="at">fill =</span> <span class="st">"none"</span>) <span class="sc">+</span></span>
+<span id="cb94-7"><a href="#cb94-7" aria-hidden="true" tabindex="-1"></a>        <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Age"</span>, </span>
+<span id="cb94-8"><a href="#cb94-8" aria-hidden="true" tabindex="-1"></a>             <span class="at">y =</span> <span class="st">"Count"</span>,</span>
+<span id="cb94-9"><a href="#cb94-9" aria-hidden="true" tabindex="-1"></a>             <span class="at">title =</span> <span class="st">"Age  by Gender: Males are Slightly Older than Females"</span>)</span>
+<span id="cb94-10"><a href="#cb94-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb94-11"><a href="#cb94-11" aria-hidden="true" tabindex="-1"></a>age</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>`stat_bin()` using `bins = 30`. Pick better value `binwidth`.</code></pre>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="code_files/figure-html/unnamed-chunk-24-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb96"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb96-1"><a href="#cb96-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggsave</span>(<span class="at">filename =</span> <span class="st">'age.png'</span>, <span class="at">plot =</span> age)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Saving 7 x 5 in image
+`stat_bin()` using `bins = 30`. Pick better value `binwidth`.</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb98"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb98-1"><a href="#cb98-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tapply</span>(topic<span class="sc">$</span>Age, topic<span class="sc">$</span>sex, summary)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>$Female
+   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+   5.00   13.00   15.00   18.21   17.00   85.00 
+
+$Male
+   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+  1.417  14.000  15.000  18.757  17.000  85.000 </code></pre>
+</div>
+</div>
+</section>
+<section id="heatmap-age-group-x-body-part-as-a-percentage-within-each-group." class="level4">
+<h4 class="anchored" data-anchor-id="heatmap-age-group-x-body-part-as-a-percentage-within-each-group.">23.) <strong>Heatmap:</strong> age group x body part, as a percentage within each group.</h4>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb100"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb100-1"><a href="#cb100-1" aria-hidden="true" tabindex="-1"></a>heat <span class="ot">&lt;-</span> topic <span class="sc">|&gt;</span></span>
+<span id="cb100-2"><a href="#cb100-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(body_part)) <span class="sc">|&gt;</span> </span>
+<span id="cb100-3"><a href="#cb100-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(age_group, body_part) <span class="sc">|&gt;</span></span>
+<span id="cb100-4"><a href="#cb100-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">estimate =</span> <span class="fu">sum</span>(Weight), <span class="at">.groups =</span> <span class="st">"drop"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb100-5"><a href="#cb100-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(age_group) <span class="sc">|&gt;</span></span>
+<span id="cb100-6"><a href="#cb100-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">percent =</span> <span class="dv">100</span> <span class="sc">*</span> estimate <span class="sc">/</span> <span class="fu">sum</span>(estimate)) <span class="sc">|&gt;</span> </span>
+<span id="cb100-7"><a href="#cb100-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="at">mapping =</span> <span class="fu">aes</span>(<span class="at">x =</span> age_group, <span class="at">y =</span> body_part)) <span class="sc">+</span></span>
+<span id="cb100-8"><a href="#cb100-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_tile</span>(<span class="fu">aes</span>(<span class="at">fill =</span> percent)) <span class="sc">+</span></span>
+<span id="cb100-9"><a href="#cb100-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_viridis_c</span>(<span class="at">option =</span> <span class="st">"magma"</span>, <span class="at">direction =</span> <span class="sc">-</span><span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb100-10"><a href="#cb100-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Age Group"</span>,</span>
+<span id="cb100-11"><a href="#cb100-11" aria-hidden="true" tabindex="-1"></a>       <span class="at">y =</span> <span class="st">"Body Part"</span>,</span>
+<span id="cb100-12"><a href="#cb100-12" aria-hidden="true" tabindex="-1"></a>       <span class="at">title =</span> <span class="st">"Injuries by Age Group: Lower Trunk, Lower Leg, and Knee Most Common"</span>)</span>
+<span id="cb100-13"><a href="#cb100-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb100-14"><a href="#cb100-14" aria-hidden="true" tabindex="-1"></a>heat</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="code_files/figure-html/unnamed-chunk-26-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb101"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb101-1"><a href="#cb101-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggsave</span>(<span class="at">filename =</span> <span class="st">"heat.png"</span>, <span class="at">plot =</span> heat)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Saving 7 x 5 in image</code></pre>
+</div>
+</div>
+</section>
+<section id="diagnosis-top-5-diagnoses-by-age-group-as-a-filled-bar-chart." class="level4">
+<h4 class="anchored" data-anchor-id="diagnosis-top-5-diagnoses-by-age-group-as-a-filled-bar-chart.">24.) <strong>Diagnosis:</strong> top 5 diagnoses by age group, as a filled bar chart.</h4>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb103"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb103-1"><a href="#cb103-1" aria-hidden="true" tabindex="-1"></a>diagnosis <span class="ot">&lt;-</span> topic <span class="sc">|&gt;</span> </span>
+<span id="cb103-2"><a href="#cb103-2" aria-hidden="true" tabindex="-1"></a>              <span class="fu">mutate</span>(<span class="at">diagnosis =</span> <span class="fu">fct_lump_n</span>(diagnosis, <span class="dv">5</span>, <span class="at">w =</span> Weight)) <span class="sc">|&gt;</span> </span>
+<span id="cb103-3"><a href="#cb103-3" aria-hidden="true" tabindex="-1"></a>              <span class="fu">group_by</span>(age_group, diagnosis) <span class="sc">|&gt;</span> </span>
+<span id="cb103-4"><a href="#cb103-4" aria-hidden="true" tabindex="-1"></a>              <span class="fu">summarise</span>(<span class="at">estimate =</span> <span class="fu">sum</span>(Weight)) <span class="sc">|&gt;</span> </span>
+<span id="cb103-5"><a href="#cb103-5" aria-hidden="true" tabindex="-1"></a>              <span class="fu">ggplot</span>(<span class="at">mapping =</span> <span class="fu">aes</span>(<span class="at">x =</span> age_group, <span class="at">y =</span> estimate, <span class="at">fill =</span> diagnosis)) <span class="sc">+</span></span>
+<span id="cb103-6"><a href="#cb103-6" aria-hidden="true" tabindex="-1"></a>              <span class="fu">geom_col</span>(<span class="at">position =</span> <span class="st">"fill"</span>) <span class="sc">+</span></span>
+<span id="cb103-7"><a href="#cb103-7" aria-hidden="true" tabindex="-1"></a>              <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Age Group"</span>,</span>
+<span id="cb103-8"><a href="#cb103-8" aria-hidden="true" tabindex="-1"></a>                   <span class="at">y =</span> <span class="st">"Estimated % of ER Visits"</span>,</span>
+<span id="cb103-9"><a href="#cb103-9" aria-hidden="true" tabindex="-1"></a>                   <span class="at">title =</span> <span class="st">"Top 5 Diagnoses by Age Group: Fractures and Strains/Sprains Common"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>`summarise()` has regrouped the output.
+ℹ Summaries were computed grouped by age_group and diagnosis.
+ℹ Output is grouped by age_group.
+ℹ Use `summarise(.groups = "drop_last")` to silence this message.
+ℹ Use `summarise(.by = c(age_group, diagnosis))` for per-operation grouping
+  (`?dplyr::dplyr_by`) instead.</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb105"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb105-1"><a href="#cb105-1" aria-hidden="true" tabindex="-1"></a>diagnosis</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="code_files/figure-html/unnamed-chunk-27-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb106"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb106-1"><a href="#cb106-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggsave</span>(<span class="at">filename =</span> <span class="st">"diagnosis.png"</span>, <span class="at">plot =</span> diagnosis)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Saving 7 x 5 in image</code></pre>
+</div>
+</div>
+</section>
+<section id="admission-percentage-admitted-by-age-group-males-and-females-side-by-side" class="level4">
+<h4 class="anchored" data-anchor-id="admission-percentage-admitted-by-age-group-males-and-females-side-by-side">25.) <strong>Admission:</strong> percentage admitted by age group, males and females side by side</h4>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb108"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb108-1"><a href="#cb108-1" aria-hidden="true" tabindex="-1"></a>admission <span class="ot">&lt;-</span> topic <span class="sc">|&gt;</span> </span>
+<span id="cb108-2"><a href="#cb108-2" aria-hidden="true" tabindex="-1"></a>              <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(sex) <span class="sc">&amp;</span> <span class="sc">!</span><span class="fu">is.na</span>(admitted)) <span class="sc">|&gt;</span> </span>
+<span id="cb108-3"><a href="#cb108-3" aria-hidden="true" tabindex="-1"></a>              <span class="fu">group_by</span>(age_group, sex) <span class="sc">|&gt;</span> </span>
+<span id="cb108-4"><a href="#cb108-4" aria-hidden="true" tabindex="-1"></a>              <span class="fu">summarise</span>(<span class="at">percent_admitted =</span> <span class="dv">100</span> <span class="sc">*</span> <span class="fu">sum</span>(Weight[admitted <span class="sc">==</span> <span class="st">"yes"</span>]) <span class="sc">/</span> <span class="fu">sum</span>(Weight)) <span class="sc">|&gt;</span></span>
+<span id="cb108-5"><a href="#cb108-5" aria-hidden="true" tabindex="-1"></a>              <span class="fu">ggplot</span>(<span class="at">mapping =</span> <span class="fu">aes</span>(<span class="at">x =</span> age_group, <span class="at">y =</span> percent_admitted, <span class="at">fill =</span> sex)) <span class="sc">+</span></span>
+<span id="cb108-6"><a href="#cb108-6" aria-hidden="true" tabindex="-1"></a>              <span class="fu">geom_col</span>(<span class="at">position =</span> <span class="st">"dodge"</span>) <span class="sc">+</span></span>
+<span id="cb108-7"><a href="#cb108-7" aria-hidden="true" tabindex="-1"></a>              <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Age Group"</span>,</span>
+<span id="cb108-8"><a href="#cb108-8" aria-hidden="true" tabindex="-1"></a>                   <span class="at">y =</span> <span class="st">"Percent Admitted"</span>,</span>
+<span id="cb108-9"><a href="#cb108-9" aria-hidden="true" tabindex="-1"></a>                   <span class="at">title =</span> <span class="st">"Percentage Admitted by Age Group: Males Exceed Females"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>`summarise()` has regrouped the output.
+ℹ Summaries were computed grouped by age_group and sex.
+ℹ Output is grouped by age_group.
+ℹ Use `summarise(.groups = "drop_last")` to silence this message.
+ℹ Use `summarise(.by = c(age_group, sex))` for per-operation grouping
+  (`?dplyr::dplyr_by`) instead.</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb110"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb110-1"><a href="#cb110-1" aria-hidden="true" tabindex="-1"></a>admission</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="code_files/figure-html/unnamed-chunk-28-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb111"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb111-1"><a href="#cb111-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggsave</span>(<span class="at">filename =</span> <span class="st">"admission.png"</span>, <span class="at">plot =</span> admission)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Saving 7 x 5 in image</code></pre>
+</div>
+</div>
+</section>
+<section id="facets-location-of-the-injury-by-sex" class="level4">
+<h4 class="anchored" data-anchor-id="facets-location-of-the-injury-by-sex">26.) <strong>Facets:</strong> location of the injury by sex</h4>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb113"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb113-1"><a href="#cb113-1" aria-hidden="true" tabindex="-1"></a>facets <span class="ot">&lt;-</span> topic <span class="sc">|&gt;</span> </span>
+<span id="cb113-2"><a href="#cb113-2" aria-hidden="true" tabindex="-1"></a>        <span class="fu">filter</span>(sex <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"Male"</span>, <span class="st">"Female"</span>) <span class="sc">&amp;</span> <span class="sc">!</span><span class="fu">is.na</span>(location)) <span class="sc">|&gt;</span> </span>
+<span id="cb113-3"><a href="#cb113-3" aria-hidden="true" tabindex="-1"></a>        <span class="fu">group_by</span>(sex, location) <span class="sc">|&gt;</span> </span>
+<span id="cb113-4"><a href="#cb113-4" aria-hidden="true" tabindex="-1"></a>        <span class="fu">summarise</span>(<span class="at">estimate =</span> <span class="fu">sum</span>(Weight)) <span class="sc">|&gt;</span> </span>
+<span id="cb113-5"><a href="#cb113-5" aria-hidden="true" tabindex="-1"></a>        <span class="fu">ggplot</span>(<span class="at">mapping =</span> <span class="fu">aes</span>(<span class="at">x =</span> location, <span class="at">y =</span> estimate, <span class="at">fill =</span> sex)) <span class="sc">+</span></span>
+<span id="cb113-6"><a href="#cb113-6" aria-hidden="true" tabindex="-1"></a>        <span class="fu">geom_col</span>() <span class="sc">+</span> </span>
+<span id="cb113-7"><a href="#cb113-7" aria-hidden="true" tabindex="-1"></a>        <span class="fu">coord_flip</span> () <span class="sc">+</span></span>
+<span id="cb113-8"><a href="#cb113-8" aria-hidden="true" tabindex="-1"></a>        <span class="fu">facet_wrap</span>(<span class="sc">~</span> sex) <span class="sc">+</span></span>
+<span id="cb113-9"><a href="#cb113-9" aria-hidden="true" tabindex="-1"></a>        <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"Male"</span> <span class="ot">=</span> <span class="st">"lightblue"</span>, <span class="st">"Female"</span> <span class="ot">=</span> <span class="st">"lightpink"</span>)) <span class="sc">+</span> <span class="fu">guides</span>(<span class="at">fill =</span> <span class="st">"none"</span>) <span class="sc">+</span></span>
+<span id="cb113-10"><a href="#cb113-10" aria-hidden="true" tabindex="-1"></a>        <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Location"</span>, </span>
+<span id="cb113-11"><a href="#cb113-11" aria-hidden="true" tabindex="-1"></a>             <span class="at">y =</span> <span class="st">"Count"</span>,</span>
+<span id="cb113-12"><a href="#cb113-12" aria-hidden="true" tabindex="-1"></a>             <span class="at">title =</span> <span class="st">"Injury Location by Gender: Sports/Recreation"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>`summarise()` has regrouped the output.
+ℹ Summaries were computed grouped by sex and location.
+ℹ Output is grouped by sex.
+ℹ Use `summarise(.groups = "drop_last")` to silence this message.
+ℹ Use `summarise(.by = c(sex, location))` for per-operation grouping
+  (`?dplyr::dplyr_by`) instead.</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb115"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb115-1"><a href="#cb115-1" aria-hidden="true" tabindex="-1"></a>facets</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="code_files/figure-html/unnamed-chunk-29-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb116"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb116-1"><a href="#cb116-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggsave</span>(<span class="at">filename =</span> <span class="st">"facets.png"</span>, <span class="at">plot =</span> facets)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Saving 7 x 5 in image</code></pre>
+</div>
+</div>
+</section>
+<section id="other-products-the-top-10-other-products-in-your-topics-visits" class="level4">
+<h4 class="anchored" data-anchor-id="other-products-the-top-10-other-products-in-your-topics-visits">27.) <strong>Other products:</strong> the top 10 other products in your topic’s visits/</h4>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb118"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb118-1"><a href="#cb118-1" aria-hidden="true" tabindex="-1"></a>topic_long <span class="ot">&lt;-</span> topic <span class="sc">|&gt;</span></span>
+<span id="cb118-2"><a href="#cb118-2" aria-hidden="true" tabindex="-1"></a>                <span class="fu">pivot_longer</span>(<span class="fu">c</span>(Product_1, Product_2, Product_3),</span>
+<span id="cb118-3"><a href="#cb118-3" aria-hidden="true" tabindex="-1"></a>               <span class="at">names_to =</span> <span class="st">"slot"</span>, <span class="at">values_to =</span> <span class="st">"Product"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb118-4"><a href="#cb118-4" aria-hidden="true" tabindex="-1"></a>                <span class="fu">filter</span>(Product <span class="sc">!=</span> <span class="st">"0"</span>, <span class="sc">!</span>Product <span class="sc">%in%</span> codes) <span class="sc">|&gt;</span></span>
+<span id="cb118-5"><a href="#cb118-5" aria-hidden="true" tabindex="-1"></a>                <span class="fu">left_join</span>(product_lab, <span class="at">by =</span> <span class="st">"Product"</span>)</span>
+<span id="cb118-6"><a href="#cb118-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb118-7"><a href="#cb118-7" aria-hidden="true" tabindex="-1"></a>other_products <span class="ot">&lt;-</span> topic_long <span class="sc">|&gt;</span> </span>
+<span id="cb118-8"><a href="#cb118-8" aria-hidden="true" tabindex="-1"></a>                    <span class="fu">mutate</span>(<span class="at">product =</span> <span class="fu">sub</span>(<span class="st">" </span><span class="sc">\\</span><span class="st">(.*"</span>, <span class="st">""</span>, product)) <span class="sc">|&gt;</span> </span>
+<span id="cb118-9"><a href="#cb118-9" aria-hidden="true" tabindex="-1"></a>                    <span class="fu">group_by</span>(product) <span class="sc">|&gt;</span> </span>
+<span id="cb118-10"><a href="#cb118-10" aria-hidden="true" tabindex="-1"></a>                    <span class="fu">summarise</span>(<span class="at">estimate =</span> <span class="fu">sum</span>(Weight)) <span class="sc">|&gt;</span></span>
+<span id="cb118-11"><a href="#cb118-11" aria-hidden="true" tabindex="-1"></a>                    <span class="fu">slice_max</span>(estimate, <span class="at">n =</span> <span class="dv">10</span>) <span class="sc">|&gt;</span> </span>
+<span id="cb118-12"><a href="#cb118-12" aria-hidden="true" tabindex="-1"></a>                    <span class="fu">ggplot</span>(<span class="at">mapping =</span> <span class="fu">aes</span>(<span class="at">x =</span> estimate, <span class="at">y =</span> <span class="fu">reorder</span>(product, estimate))) <span class="sc">+</span> </span>
+<span id="cb118-13"><a href="#cb118-13" aria-hidden="true" tabindex="-1"></a>                    <span class="fu">geom_col</span>(<span class="at">fill =</span> <span class="st">"darkgreen"</span>) <span class="sc">+</span> </span>
+<span id="cb118-14"><a href="#cb118-14" aria-hidden="true" tabindex="-1"></a>                    <span class="fu">scale_y_discrete</span>(<span class="at">labels =</span> scales<span class="sc">::</span><span class="fu">label_wrap</span>(<span class="dv">30</span>)) <span class="sc">+</span></span>
+<span id="cb118-15"><a href="#cb118-15" aria-hidden="true" tabindex="-1"></a>                    <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Estimated ER Visits"</span>,</span>
+<span id="cb118-16"><a href="#cb118-16" aria-hidden="true" tabindex="-1"></a>                         <span class="at">y =</span> <span class="st">"Product"</span>,</span>
+<span id="cb118-17"><a href="#cb118-17" aria-hidden="true" tabindex="-1"></a>                         <span class="at">title =</span> <span class="st">"Top 10 Products in Visits: Exercise/Sports Dominate"</span>)</span>
+<span id="cb118-18"><a href="#cb118-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb118-19"><a href="#cb118-19" aria-hidden="true" tabindex="-1"></a>other_products</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="code_files/figure-html/unnamed-chunk-30-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb119"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb119-1"><a href="#cb119-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggsave</span>(<span class="at">filename =</span> <span class="st">"other_products.png"</span>, <span class="at">plot =</span> other_products)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Saving 7 x 5 in image</code></pre>
+</div>
 </div>
 </section>
 </section>

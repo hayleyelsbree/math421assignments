@@ -178,7 +178,8 @@ I chose Track & Field as my topic for my analysis.
 product_lab |> filter(str_detect(product, "Track and field"))
 ```
 
-### 9.) **Filter each year, and combine.** For each year from 2019-2025, keep the visits with your codes in **any** product column, then stack the years with `bind_rows()`:
+#### 9.) **Filter each year, and combine.** For each year from 2019-2025, keep the visits with your codes in **any** product column, then stack the years with `bind_rows()`:
+
 ```{r}
 codes <- c("5030")
 
@@ -217,6 +218,9 @@ topic <- bind_rows(d19, d20, d21, d22, d23, d24, d25)   # works: same 25 text co
 #### 10.) **Clean your data** with your Part 1 code: `Weight` as a number, dates, and broken rows, `age` and `age_group`, labels, and missing values. Then add `year` and the target `admitted` (`yes` for `Disposition` 2, 4, 5; `no` for 1; `NA` otherwise):
 
 ```{r}
+# Weight
+topic <- topic |> mutate(Weight = as.numeric(Weight))
+
 # Dates and Broken Rows
 
 
@@ -332,4 +336,249 @@ sum(topic$admitted == "yes", na.rm = TRUE)
 ```{r}
 write_rds(topic, "topic.rds")
 ```
+
+
+### 2.3 Data Wrangling
+
+```{r}
+topic <- readRDS("topic.rds")
+dim(topic)
+```
+
+
+#### 13.) **Over the years.** Find the national estimate for each year.
+
+```{r}
+topic |> group_by(year) |> summarise(cases = n(), estimate = sum(Weight))
+```
+
+
+#### 14.) **Who is hurt.** What percentage of the estimated ER visits are male and female?
+
+```{r}
+topic |> 
+  filter(!is.na(sex)) |> 
+  group_by(sex) |> 
+  summarise(estimate = sum(Weight)) |> 
+  mutate(percent = 100 * estimate/sum(estimate))
+```
+
+
+#### 15.) **Injuries.** What are the 5 most common diagnoses (% of estimated visits)?
+
+```{r}
+topic |> 
+  filter(!is.na(diagnosis)) |> 
+  group_by(diagnosis) |> 
+  summarise(estimate = sum(Weight)) |> 
+  mutate(percent = 100 * estimate/sum(estimate)) |> 
+  slice_max(estimate, n=5)
+```
+
+
+#### 16.) **Place.** What percentage of visits happen at each location?
+
+```{r}
+topic |> 
+  group_by(location) |> 
+  summarise(estimate = sum(Weight)) |> 
+  mutate(percent = 100 * estimate/sum(estimate))
+```
+
+
+#### 17.) **Time.** Which month has the most estimated ER visits, on average per year?
+
+```{r}
+topic |> 
+  group_by(month) |> 
+  summarise(average_estimate = sum(Weight/7)) |> 
+  mutate(percent = 100 * average_estimate/sum(average_estimate)) |> 
+  arrange(-average_estimate)
+```
+
+
+#### 18.) **Admission.** What percentage of your topic's ER visits end in admission?
+
+```{r}
+topic |> 
+  filter(!is.na(admitted)) |> 
+  summarise(percent_admitted = 100 * sum(Weight[admitted == "yes"]) / sum(Weight))
+```
+
+
+#### 19.) Write a paragraph summarizing your findings.
+
+
+
+
+### 2.4 Visualization
+
+
+#### 20.) **Trend:** estimated ER visits per year, 2019-2025.
+
+```{r}
+trend <- topic |> 
+          group_by(year) |> 
+          summarise(estimate = sum(Weight)) |> 
+          ggplot(mapping = aes(x = year, y = estimate)) + 
+          geom_line() + 
+          geom_point() +
+          labs(x = "Year",
+               y = "Estimated ER Visits",
+               title = "Estimated ER Visits Over Time: On the Rise Since 2020")
+
+trend
+
+ggsave(filename = 'trend.png', plot = trend)
+```
+
+
+#### 21.) **Season:** average estimated ER visits per month.
+
+```{r}
+season <- topic |> 
+            group_by(month) |> 
+            summarise(estimate = sum(Weight)/7) |> 
+            ggplot(mapping = aes(x = month, y = estimate)) +
+            geom_col(fill = "lightblue") +
+            labs(x = "Month",
+                 y = "Estimated ER Visits",
+                 title = "Estimated ER Visits per Month: Peak in Spring")
+
+season
+
+ggsave(filename = 'season.png', plot = season)
+```
+
+
+#### 22.) **Age:** age distribution for males and females.
+
+```{r}
+age <- topic |> 
+        filter(sex %in% c("Male", "Female")) |> 
+        ggplot(mapping = aes(x = Age, fill = sex)) +
+        geom_histogram(aes(weight = Weight)) + 
+        facet_wrap(~ sex, ncol = 1) +
+        scale_fill_manual(values = c("Male" = "lightblue", "Female" = "lightpink")) + guides(fill = "none") +
+        labs(x = "Age", 
+             y = "Count",
+             title = "Age  by Gender: Males are Slightly Older than Females")
+
+age
+
+ggsave(filename = 'age.png', plot = age)
+```
+
+```{r}
+tapply(topic$Age, topic$sex, summary)
+```
+
+#### 23.) **Heatmap:** age group x body part, as a percentage within each group.
+
+```{r}
+heat <- topic |>
+  filter(!is.na(body_part)) |> 
+  group_by(age_group, body_part) |>
+  summarise(estimate = sum(Weight), .groups = "drop") |>
+  group_by(age_group) |>
+  mutate(percent = 100 * estimate / sum(estimate)) |> 
+  ggplot(mapping = aes(x = age_group, y = body_part)) +
+  geom_tile(aes(fill = percent)) +
+  scale_fill_viridis_c(option = "magma", direction = -1) +
+  labs(x = "Age Group",
+       y = "Body Part",
+       title = "Injuries by Age Group: Lower Trunk, Lower Leg, and Knee Most Common")
+
+heat
+
+ggsave(filename = "heat.png", plot = heat)
+```
+
+
+#### 24.) **Diagnosis:** top 5 diagnoses by age group, as a filled bar chart.
+
+```{r}
+diagnosis <- topic |> 
+              mutate(diagnosis = fct_lump_n(diagnosis, 5, w = Weight)) |> 
+              group_by(age_group, diagnosis) |> 
+              summarise(estimate = sum(Weight)) |> 
+              ggplot(mapping = aes(x = age_group, y = estimate, fill = diagnosis)) +
+              geom_col(position = "fill") +
+              labs(x = "Age Group",
+                   y = "Estimated % of ER Visits",
+                   title = "Top 5 Diagnoses by Age Group: Fractures and Strains/Sprains Common")
+
+diagnosis
+
+ggsave(filename = "diagnosis.png", plot = diagnosis)
+```
+
+
+#### 25.) **Admission:** percentage admitted by age group, males and females side by side
+
+```{r}
+admission <- topic |> 
+              filter(!is.na(sex) & !is.na(admitted)) |> 
+              group_by(age_group, sex) |> 
+              summarise(percent_admitted = 100 * sum(Weight[admitted == "yes"]) / sum(Weight)) |>
+              ggplot(mapping = aes(x = age_group, y = percent_admitted, fill = sex)) +
+              geom_col(position = "dodge") +
+              labs(x = "Age Group",
+                   y = "Percent Admitted",
+                   title = "Percentage Admitted by Age Group: Males Exceed Females")
+
+admission
+
+ggsave(filename = "admission.png", plot = admission)
+```
+
+
+#### 26.) **Facets:** location of the injury by sex
+
+```{r}
+facets <- topic |> 
+        filter(sex %in% c("Male", "Female") & !is.na(location)) |> 
+        group_by(sex, location) |> 
+        summarise(estimate = sum(Weight)) |> 
+        ggplot(mapping = aes(x = location, y = estimate, fill = sex)) +
+        geom_col() + 
+        coord_flip () +
+        facet_wrap(~ sex) +
+        scale_fill_manual(values = c("Male" = "lightblue", "Female" = "lightpink")) + guides(fill = "none") +
+        labs(x = "Location", 
+             y = "Count",
+             title = "Injury Location by Gender: Sports/Recreation")
+
+facets
+
+ggsave(filename = "facets.png", plot = facets)
+```
+
+
+#### 27.) **Other products:** the top 10 other products in your topic's visits/
+
+```{r}
+topic_long <- topic |>
+                pivot_longer(c(Product_1, Product_2, Product_3),
+               names_to = "slot", values_to = "Product") |>
+                filter(Product != "0", !Product %in% codes) |>
+                left_join(product_lab, by = "Product")
+
+other_products <- topic_long |> 
+                    mutate(product = sub(" \\(.*", "", product)) |> 
+                    group_by(product) |> 
+                    summarise(estimate = sum(Weight)) |>
+                    slice_max(estimate, n = 10) |> 
+                    ggplot(mapping = aes(x = estimate, y = reorder(product, estimate))) + 
+                    geom_col(fill = "darkgreen") + 
+                    scale_y_discrete(labels = scales::label_wrap(30)) +
+                    labs(x = "Estimated ER Visits",
+                         y = "Product",
+                         title = "Top 10 Products in Visits: Exercise/Sports Dominate")
+
+other_products
+
+ggsave(filename = "other_products.png", plot = other_products)
+```
+
 

@@ -1,24 +1,102 @@
 ---
 title: "NEISS Final Presentation"
+author: Hayley Elsbree
 format: revealjs
+theme: serif
 editor: visual
 ---
+## Agenda
+1. NEISS Overview
+2. Topic
+3. Findings
+4. Challenges and Solutions
 
-## Quarto
+# NEISS Overview
 
-Quarto enables you to weave together content and executable code into a finished presentation. To learn more about Quarto presentations see <https://quarto.org/docs/presentations/>.
+## NEISS
 
-## Bullets
+- The **National Electronic Injury Surveillance System** (NEISS) is a system run by the U.S. Consumer Product Safety Commission. It collects injury data across a sample of hospital emergency departments nationwide.
+- **One Row = One ER Visit** of an injury related to consumer products
+- **Weight**: how many visits one row represents
+  - Hospitals were sampled unequally and are not the same size. For example, a weight of 50 means the visit stands for 50 visits.
+  - Need to sum the weights, not use raw row counts.
 
-When you click the **Render** button a document will be generated that includes:
+# Topic
 
-- Content authored with markdown
-- Output from executable code
+## Topic
 
-## Code
+::::: columns
+::: {.column width="55%"}
 
-When you click the **Render** button a presentation will be generated that includes both content and the output of embedded code. You can embed code like this:
+Chosen Topic: **Track and Field**
 
-```{r}
-1 + 1
-```
+- **Motivation**: I was a track and field athlete for 5 years in middle and high school.
+  - Events: distance, discus
+- **Data**: Code `5030` (all other exercise-related codes said they exclude Track and Field)
+- **Size**: 5,166 records across 38 columns
+
+:::
+
+::: {.column width="45%"}
+![](images/discus.png)
+
+![](images/distance.png){height=250}
+
+:::
+:::::
+
+# Findings
+
+## 
+
+x
+
+## 
+
+y
+
+## Findings 15
+
+## Findings 16
+
+## Findings 17
+
+## Findings 18
+
+## Findings 19
+
+## Findings 20
+
+![](trend.png)
+
+## Findings 21
+
+![](season.png)
+
+## Findings 22
+
+![](age.png)
+
+## Findings 23
+
+![](heat.png)
+
+## Findings 24
+
+![](diagnosis.png)
+
+## Findings 25
+
+![](admission.png)
+
+## Findings 26
+
+![](facets.png)
+
+## Findings 27
+
+![](other_products.png)
+
+## Challenges and Solutions
+
+## Thank you! Questions? {.center style="text-align: center;"}
