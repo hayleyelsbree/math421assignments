@@ -9,7 +9,7 @@ editor: visual
 1. NEISS Overview
 2. Topic
 3. Findings
-4. Challenges and Solutions
+4. Challenge and Solution
 
 # NEISS Overview
 
@@ -18,7 +18,7 @@ editor: visual
 - The **National Electronic Injury Surveillance System** (NEISS) is a system run by the U.S. Consumer Product Safety Commission. It collects injury data across a sample of hospital emergency departments nationwide.
 - **One Row = One ER Visit** of an injury related to consumer products
 - **Weight**: how many visits one row represents
-  - Hospitals were sampled unequally and are not the same size. For example, a weight of 50 means the visit stands for 50 visits.
+  - Hospitals were sampled unequally and are not the same size. (Weight = 50 &rarr; the one visit counts for 50)
   - Need to sum the weights, not use raw row counts.
 
 # Topic
@@ -33,7 +33,7 @@ Chosen Topic: **Track and Field**
 - **Motivation**: I was a track and field athlete for 5 years in middle and high school.
   - Events: distance, discus
 - **Data**: Code `5030` (all other exercise-related codes said they exclude Track and Field)
-- **Size**: 5,166 records across 38 columns
+- **Size**: 5,166 records across 38 columns (2019-2025)
 
 :::
 
@@ -47,56 +47,67 @@ Chosen Topic: **Track and Field**
 
 # Findings
 
-## 
+## Initial Findings
 
-x
+- Gender Distribution of Injuries is Evenly Split (Females: 49.7%, Males: 50.3%)
+- Top 5 Diagnoses Overall
+  1. Other/not stated
+  2. Strain/sprain
+  3. Fracture
+  4. Contusion/abrasion	
+  5. Laceration
+- **4.86%** of ER visits result in admission
 
-## 
-
-y
-
-## Findings 15
-
-## Findings 16
-
-## Findings 17
-
-## Findings 18
-
-## Findings 19
-
-## Findings 20
+##  Trend
 
 ![](trend.png)
 
-## Findings 21
+## Season
 
 ![](season.png)
 
-## Findings 22
+## Age
 
 ![](age.png)
 
-## Findings 23
+## Body Part of Injury
 
 ![](heat.png)
 
-## Findings 24
+## Diagnosis
 
 ![](diagnosis.png)
 
-## Findings 25
+## Admission
 
 ![](admission.png)
 
-## Findings 26
+## Location by Gender
 
 ![](facets.png)
 
-## Findings 27
+## Other Products
 
 ![](other_products.png)
 
-## Challenges and Solutions
+# Challenge and Solution
+
+## Challenge
+
+**Main Challenge:** Q27 - Find the top 10 other products in your topic's visits.
+
+- The other topics in my topic's visits were sports, but had parenthesis to explain what is/is not included in it. The labels were so long that you could not see the graph.
+
+![](error.png){fig-align="center" width="150%"}
+
+## Solution
+
+**Solution**: `mutate(product = sub(" \\(.*", "", product))`
+  
+  - Substitute the space before the opening parenthesis and everything after it with nothing (delete everything in the parenthesis)
+  - `sub(pattern, replacement, x)`
+    - pattern: `" \\(.*"` 
+    - replacement: `""`
+    - x: `product`
 
 ## Thank you! Questions? {.center style="text-align: center;"}

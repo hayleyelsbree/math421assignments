@@ -150,7 +150,7 @@ Hayley Elsbree
 <li>NEISS Overview</li>
 <li>Topic</li>
 <li>Findings</li>
-<li>Challenges and Solutions</li>
+<li>Challenge and Solution</li>
 </ol>
 </section>
 <section>
@@ -165,7 +165,7 @@ Hayley Elsbree
 <li><strong>One Row = One ER Visit</strong> of an injury related to consumer products</li>
 <li><strong>Weight</strong>: how many visits one row represents
 <ul>
-<li>Hospitals were sampled unequally and are not the same size. For example, a weight of 50 means the visit stands for 50 visits.</li>
+<li>Hospitals were sampled unequally and are not the same size. (Weight = 50 → the one visit counts for 50)</li>
 <li>Need to sum the weights, not use raw row counts.</li>
 </ul></li>
 </ul>
@@ -186,7 +186,7 @@ Hayley Elsbree
 <li>Events: distance, discus</li>
 </ul></li>
 <li><strong>Data</strong>: Code <code>5030</code> (all other exercise-related codes said they exclude Track and Field)</li>
-<li><strong>Size</strong>: 5,166 records across 38 columns</li>
+<li><strong>Size</strong>: 5,166 records across 38 columns (2019-2025)</li>
 </ul>
 </div><div class="column" style="width:45%;">
 <p><img data-src="images/discus.png"></p>
@@ -198,63 +198,78 @@ Hayley Elsbree
 <h1>Findings</h1>
 
 </section>
-<section id="section" class="slide level2">
-<h2></h2>
-<p>x</p>
+<section id="initial-findings" class="slide level2">
+<h2>Initial Findings</h2>
+<ul>
+<li>Gender Distribution of Injuries is Evenly Split (Females: 49.7%, Males: 50.3%)</li>
+<li>Top 5 Diagnoses Overall
+<ol type="1">
+<li>Other/not stated</li>
+<li>Strain/sprain</li>
+<li>Fracture</li>
+<li>Contusion/abrasion</li>
+<li>Laceration</li>
+</ol></li>
+<li><strong>4.86%</strong> of ER visits result in admission</li>
+</ul>
 </section>
-<section id="section-1" class="slide level2">
-<h2></h2>
-<p>y</p>
-</section>
-<section id="findings-15" class="slide level2">
-<h2>Findings 15</h2>
-</section>
-<section id="findings-16" class="slide level2">
-<h2>Findings 16</h2>
-</section>
-<section id="findings-17" class="slide level2">
-<h2>Findings 17</h2>
-</section>
-<section id="findings-18" class="slide level2">
-<h2>Findings 18</h2>
-</section>
-<section id="findings-19" class="slide level2">
-<h2>Findings 19</h2>
-</section>
-<section id="findings-20" class="slide level2">
-<h2>Findings 20</h2>
+<section id="trend" class="slide level2">
+<h2>Trend</h2>
 
 <img data-src="trend.png" class="r-stretch"></section>
-<section id="findings-21" class="slide level2">
-<h2>Findings 21</h2>
+<section id="season" class="slide level2">
+<h2>Season</h2>
 
 <img data-src="season.png" class="r-stretch"></section>
-<section id="findings-22" class="slide level2">
-<h2>Findings 22</h2>
+<section id="age" class="slide level2">
+<h2>Age</h2>
 
 <img data-src="age.png" class="r-stretch"></section>
-<section id="findings-23" class="slide level2">
-<h2>Findings 23</h2>
+<section id="body-part-of-injury" class="slide level2">
+<h2>Body Part of Injury</h2>
 
 <img data-src="heat.png" class="r-stretch"></section>
-<section id="findings-24" class="slide level2">
-<h2>Findings 24</h2>
+<section id="diagnosis" class="slide level2">
+<h2>Diagnosis</h2>
 
 <img data-src="diagnosis.png" class="r-stretch"></section>
-<section id="findings-25" class="slide level2">
-<h2>Findings 25</h2>
+<section id="admission" class="slide level2">
+<h2>Admission</h2>
 
 <img data-src="admission.png" class="r-stretch"></section>
-<section id="findings-26" class="slide level2">
-<h2>Findings 26</h2>
+<section id="location-by-gender" class="slide level2">
+<h2>Location by Gender</h2>
 
 <img data-src="facets.png" class="r-stretch"></section>
-<section id="findings-27" class="slide level2">
-<h2>Findings 27</h2>
+<section id="other-products" class="slide level2">
+<h2>Other Products</h2>
 
-<img data-src="other_products.png" class="r-stretch"></section>
-<section id="challenges-and-solutions" class="slide level2">
-<h2>Challenges and Solutions</h2>
+<img data-src="other_products.png" class="r-stretch"></section></section>
+<section>
+<section id="challenge-and-solution" class="title-slide slide level1 center">
+<h1>Challenge and Solution</h1>
+
+</section>
+<section id="challenge" class="slide level2">
+<h2>Challenge</h2>
+<p><strong>Main Challenge:</strong> Q27 - Find the top 10 other products in your topic’s visits.</p>
+<ul>
+<li>The other topics in my topic’s visits were sports, but had parenthesis to explain what is/is not included in it. The labels were so long that you could not see the graph.</li>
+</ul>
+
+<img data-src="error.png" class="quarto-figure quarto-figure-center r-stretch" style="width:150.0%"></section>
+<section id="solution" class="slide level2">
+<h2>Solution</h2>
+<p><strong>Solution</strong>: <code>mutate(product = sub(" \\(.*", "", product))</code></p>
+<ul>
+<li>Substitute the space before the opening parenthesis and everything after it with nothing (delete everything in the parenthesis)</li>
+<li><code>sub(pattern, replacement, x)</code>
+<ul>
+<li>pattern: <code>" \\(.*"</code></li>
+<li>replacement: <code>""</code></li>
+<li>x: <code>product</code></li>
+</ul></li>
+</ul>
 </section>
 <section id="thank-you-questions" class="slide level2 center" style="text-align: center;">
 <h2>Thank you! Questions?</h2>
