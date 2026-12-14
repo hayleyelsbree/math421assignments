@@ -3,3 +3,5 @@
 [Notebook of Code](code.html)
 
 [Slides](presentation.html)
+
+[Video Presentation](Zoom Presentation.mp4)
